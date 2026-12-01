@@ -1,6 +1,18 @@
 # Funcionamiento del programa Arduino
 
-Descripción correspondiente al archivo de referencia `Monitoreo_SEN66_LA66_1s_1min(1).ino`. Debe actualizarse si el código final cambia.
+## Funcionamiento del sistema de monitoreo
+
+El sistema utiliza un sensor SEN66 para adquirir mediciones de concentración de PM2.5, temperatura y humedad relativa. La comunicación con el Arduino Mega 2560 se realiza mediante el protocolo I2C.
+
+El SEN66 procesa internamente las señales ópticas y proporciona los valores de concentración de partículas. El Arduino obtiene estas mediciones mediante la biblioteca Sensirion I2C SEN66 y verifica su validez antes de utilizarlas.
+
+El programa de referencia realiza lecturas aproximadamente cada segundo y registra las mediciones en una tarjeta microSD, utilizando la fecha y hora proporcionadas por el DS3231.
+
+Asimismo, calcula promedios por minuto de PM2.5, temperatura y humedad relativa. Los registros individuales y los promedios se almacenan en archivos CSV independientes.
+
+La comunicación inalámbrica se realiza mediante el módulo Dragino LA66, que permite solicitar la transmisión de información por LoRaWAN hacia la plataforma The Things Network (TTN), a través de una puerta de enlace compatible.
+
+La recepción efectiva de los paquetes debe verificarse en TTN durante las pruebas de funcionamiento.
 
 ## 1. Inicio
 
