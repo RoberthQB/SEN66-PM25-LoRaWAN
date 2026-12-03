@@ -27,7 +27,7 @@ La evaluación considera los mensajes registrados en The Things Network (TTN), s
 
 ## 3. Archivos disponibles
 
-### TTN_AV_EJERCITO_2026-11-18.csv
+### TTN_AV_EJERCITO_2026.csv
 
 Contiene 54 registros de mensajes de aplicación con fecha, hora, identificador del dispositivo, puerto de comunicación, carga útil y valores decodificados de PM2.5, temperatura y humedad relativa.
 
@@ -47,7 +47,7 @@ Cada registro incluye los siguientes campos:
 | `humidity_percent` | Humedad relativa en % |
 | `valid_samples` | Campo de muestras válidas según la decodificación del archivo |
 
-### Calculo_PDR_P5_Av_Ejercito_preliminar.xlsx
+### Calculo_PDR_P5_Av_Ejercito.xlsx
 
 Contiene la organización de los mensajes, la revisión de los intervalos de recepción y el cálculo preliminar de la tasa de entrega de paquetes.
 
