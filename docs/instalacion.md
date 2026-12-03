@@ -1,45 +1,65 @@
-# Preparación del entorno de programación
+# Instalación y puesta en funcionamiento
 
-## Entorno
+## 1. Requisitos
 
-- Placa prevista: **Arduino Mega 2560**.
-- Entorno: **Arduino IDE**.
-- Versión del IDE utilizada en la compilación final: **PENDIENTE DE ANOTAR**.
-- Versión del núcleo de placa Arduino AVR: **PENDIENTE DE ANOTAR**.
+Para utilizar el código del sistema se requiere:
 
-## Bibliotecas identificadas en el programa de referencia
+- Arduino Mega 2560.
+- Arduino IDE.
+- Sensor Sensirion SEN66.
+- RTC DS3231.
+- Módulo y tarjeta microSD.
+- Pantalla LCD I2C de 20×4.
+- Dragino LA66 LoRaWAN Shield.
+- Sistema de alimentación compatible con los componentes.
 
-| Encabezado del código | Uso |
-|---|---|
-| `Wire.h` | I2C |
-| `SPI.h` | Bus SPI |
-| `SD.h` | Archivos en microSD |
-| `SensirionI2cSen66.h` | Comunicación con el SEN66 |
-| `LiquidCrystal_I2C.h` | Control de la pantalla LCD |
-| `RTClib.h` | Fecha y hora con DS3231 |
-| `SoftwareSerial.h` | Interfaz UART por software del LA66 |
-| `math.h`, `string.h` | Operaciones auxiliares |
+Para transmitir datos también se requiere una configuración LoRaWAN compatible y acceso a una red que permita recibir los mensajes.
 
-Algunas bibliotecas forman parte del entorno Arduino; otras deben instalarse desde el administrador de bibliotecas o sus repositorios oficiales. En especial, comprobar que la biblioteca instalada incluya `SensirionI2cSen66.h` y los métodos utilizados por el programa.
+## 2. Bibliotecas de Arduino
 
-## Pasos previstos
+El programa utiliza las bibliotecas:
 
-1. Instalar Arduino IDE y seleccionar **Arduino Mega or Mega 2560**.
-2. Instalar las bibliotecas externas compatibles con el archivo `.ino` definitivo.
-3. Incorporar el programa cuando esté revisado.
-4. Compilar el archivo y corregir las dependencias faltantes.
-5. Registrar las versiones exactas de las bibliotecas utilizadas.
-6. Realizar las verificaciones de funcionamiento indicadas en [`pruebas.md`](pruebas.md).
+- `Wire.h`
+- `SPI.h`
+- `SD.h`
+- `SoftwareSerial.h`
+- `SensirionI2cSen66.h`
+- `LiquidCrystal_I2C.h`
+- `RTClib.h`
 
-## Parámetros visibles en la versión revisada
+Las bibliotecas externas deben instalarse en el entorno Arduino antes de compilar el programa.
 
-| Ajuste | Valor en el programa de referencia |
-|---|---|
-| Monitor serial USB | `115200` baudios |
-| Interfaz LA66 por SoftwareSerial | `9600` baudios |
-| Dirección SEN66 | `0x6B` |
-| Dirección LCD | `0x27` |
-| Chip select microSD | D49 |
-| Período de consulta previsto | 1000 ms |
+## 3. Preparación del programa
 
-**Atención:** verificar estos valores frente al código definitivo. No publicar claves de activación o credenciales reales de TTN en archivos ni capturas del repositorio.
+1. Abrir Arduino IDE.
+2. Seleccionar la placa **Arduino Mega 2560**.
+3. Abrir el programa `Monitoreo_SEN66_LA66_PDR.ino`, disponible en la carpeta [codigo](../codigo/).
+4. Seleccionar el puerto correspondiente al Arduino.
+5. Compilar el programa y comprobar que no aparezcan errores.
+6. Cargar el programa en la placa.
+
+## 4. Verificación inicial
+
+Después de cargar el programa, abrir el Monitor Serie a **115200 baudios**.
+
+Revisar los mensajes de inicialización del RTC, la microSD y el sensor SEN66.
+
+Comprobar que se muestran lecturas de PM2.5, temperatura y humedad relativa.
+
+Verificar que la pantalla LCD presenta los datos y que la tarjeta microSD contiene los archivos generados.
+
+## 5. Verificación de la comunicación
+
+Comprobar que el módulo LA66 dispone de una configuración LoRaWAN compatible con la red utilizada.
+
+Los mensajes transmitidos pueden consultarse en la plataforma The Things Network (TTN), mediante la aplicación y el dispositivo registrados para la prueba.
+
+La recepción de mensajes debe comprobarse directamente en TTN y no solamente mediante los mensajes del Monitor Serie.
+
+## 6. Consideraciones
+
+Antes de iniciar el monitoreo es necesario comprobar la fecha y hora del reloj DS3231.
+
+Si el reloj informa una pérdida de alimentación, el programa puede ajustarlo con la fecha y hora de compilación. Por ello, se debe verificar su configuración antes de utilizar los registros en el análisis.
+
+Las conexiones y la alimentación del sistema deben corresponder al esquema eléctrico documentado y a las especificaciones de los módulos.
