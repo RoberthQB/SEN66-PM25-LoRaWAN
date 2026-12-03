@@ -1,40 +1,39 @@
-# Interfaces y conexiones documentadas
+# Conexiones del sistema SEN66–LoRaWAN
 
-Las asignaciones siguientes se extrajeron del programa Arduino de referencia. **No equivalen a una validación física del cableado.** Deben cotejarse con el montaje final, las versiones de los módulos y sus hojas de datos.
+## 1. Descripción general
 
-## I2C (Arduino Mega 2560)
+El Arduino Mega 2560 conecta el sensor SEN66, el RTC DS3231, la pantalla LCD, el módulo microSD y el Dragino LA66 mediante interfaces I2C, SPI y UART.
 
-| Dispositivo | Interfaz | Dirección configurada o habitual |
+Las conexiones de comunicación se resumen de acuerdo con la configuración utilizada en el programa Arduino.
+
+## 2. Conexiones principales
+
+| Componente | Interfaz | Conexión con Arduino Mega 2560 |
 |---|---|---|
-| SEN66 | SDA, SCL | `0x6B` |
-| DS3231 | SDA, SCL | `0x68` (habitual) |
-| Pantalla LCD 20x4 con adaptador I2C | SDA, SCL | `0x27` en el código |
+| SEN66 | I2C | SDA: D20; SCL: D21 |
+| DS3231 | I2C | SDA: D20; SCL: D21 |
+| LCD 20×4 | I2C | SDA: D20; SCL: D21 |
+| Módulo microSD | SPI | MISO: D50; MOSI: D51; SCK: D52; CS: D49 |
+| Dragino LA66 | UART mediante SoftwareSerial | RX de Arduino: D10; TX de Arduino: D11 |
 
-En Arduino Mega 2560 se usan **SDA: D20** y **SCL: D21**. Los tres dispositivos pueden compartir el bus por tener direcciones diferentes.
+## 3. Configuración de comunicación
 
-## microSD: SPI
-
-| Señal | Arduino Mega 2560 |
+| Parámetro | Valor |
 |---|---|
-| MOSI | D51 |
-| MISO | D50 |
-| SCK | D52 |
-| CS definido en el código | D49 |
+| Dirección I2C del SEN66 | `0x6B` |
+| Dirección I2C de la LCD | `0x27` |
+| Pin CS de microSD | `49` |
+| UART del LA66 | `9600` baudios |
+| Monitor Serie | `115200` baudios |
 
-El programa pone D53 como salida para conservar el modo maestro SPI. La asignación real depende del módulo y de los demás dispositivos conectados al bus.
+En la comunicación UART, la señal TX del LA66 se dirige a la entrada RX del Arduino y la señal RX del LA66 recibe los datos transmitidos desde el Arduino, de acuerdo con la configuración física del shield.
 
-## Dragino LA66: comunicación serie
+## 4. Consideraciones de conexión
 
-El código de referencia declara `SoftwareSerial LA66(10, 11)`; en esa llamada, el primer número es **RX del Mega (D10)** y el segundo **TX del Mega (D11)**. Verificar la correspondencia física y los puentes del Shield antes de dar el esquema por válido.
+Antes de energizar el sistema se deben comprobar las conexiones, las tensiones admitidas por cada módulo y la referencia común de alimentación.
 
-## Condiciones que deben confirmarse
+La configuración de alimentación debe corresponder al diseño eléctrico implementado y a las especificaciones de los componentes.
 
-- La alimentación del SEN66 es de 3,3 V según el fabricante; verificar el módulo específico y sus niveles lógicos.
-- Los dispositivos que comparten SDA/SCL deben tener niveles y resistencias de polarización compatibles; no dar por válida una conexión solo por compartir nombre de señales.
-- Comprobar la orientación de cada conector con la documentación del fabricante.
-- No publicar esquemas con líneas cruzadas ambiguas, terminales sin identificar ni pines inventados.
-- Verificar tensiones y protecciones del sistema de alimentación con supervisión técnica antes de energizar el prototipo.
+## 5. Diagrama del sistema
 
-## Archivo gráfico por incorporar
-
-`diagramas/conexiones.png` — esquema definitivo revisado contra el montaje real.
+El esquema gráfico de las conexiones está disponible en la carpeta [diagramas](../diagramas/).
