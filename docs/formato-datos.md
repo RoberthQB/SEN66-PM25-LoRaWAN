@@ -1,49 +1,64 @@
-# Formatos de datos CSV
+# Formato y estructura de los datos
 
-Los dos archivos descritos aquí corresponden a los nombres y encabezados presentes en el programa de referencia.
+## 1. Descripción
 
-## Archivo `PM25SEG.CSV`
+El programa Arduino registra las mediciones del SEN66 en una tarjeta microSD mediante archivos CSV. También prepara los promedios de 10 minutos para transmitirlos mediante LoRaWAN.
 
-Encabezado exacto:
+## 2. Archivos de la microSD
 
-```csv
-Fecha,Hora,PM2.5_ug_m3,Temperatura_C,Humedad_pct,Valido
-```
+### PM25SEG.CSV
 
-| Columna | Descripción |
-|---|---|
-| `Fecha` | Fecha del DS3231, `AAAA-MM-DD` |
-| `Hora` | Hora del DS3231, `HH:MM:SS` |
-| `PM2.5_ug_m3` | Concentración de PM2.5 en µg/m³ |
-| `Temperatura_C` | Temperatura en °C |
-| `Humedad_pct` | Humedad relativa en % |
-| `Valido` | `1` = pasa comprobaciones básicas; `0` = no válido |
+Contiene las lecturas individuales del SEN66, con un intervalo programado de aproximadamente un segundo.
 
-En lecturas inválidas el programa escribe `NA,NA,NA,0`. No debe interpretarse `0` como concentración cero.
+**Columnas:**
 
-## Archivo `PM25MIN.CSV`
+`Fecha,Hora,PM2.5_ug_m3,Temperatura_C,Humedad_pct,Valida`
 
-Encabezado exacto:
+El campo `Valida` indica si la lectura fue aceptada por el programa. Las lecturas inválidas se registran con el indicador `0` y los valores correspondientes se identifican mediante `NA`.
 
-```csv
-Fecha,Hora_inicio,PM2.5_prom,Temp_prom,Humedad_prom,N_validas
-```
+### PM25MIN.CSV
 
-| Columna | Descripción |
-|---|---|
-| `Fecha` | Fecha del minuto |
-| `Hora_inicio` | Hora inicial del minuto `HH:MM:SS` |
-| `PM2.5_prom` | Promedio de PM2.5 de las muestras válidas, µg/m³ |
-| `Temp_prom` | Promedio de temperatura, °C |
-| `Humedad_prom` | Promedio de humedad relativa, % |
-| `N_validas` | Número de muestras válidas incluidas en el promedio |
+Contiene los promedios calculados al finalizar cada minuto del reloj DS3231.
 
-Si no hay muestras válidas, el programa escribe `NA` y `N_validas=0`.
+**Columnas:**
 
-## ¿Qué contienen los archivos de esta carpeta?
+`Fecha,Minuto,PM2.5_prom_ug_m3,Temperatura_prom_C,Humedad_prom_pct,N_validas`
 
-En `datos_ejemplo/` se incluyen **plantillas con encabezados, sin filas de mediciones**. No representan resultados, datos simulados ni pruebas terminadas.
+El campo `N_validas` representa la cantidad de lecturas aceptadas durante el minuto correspondiente.
 
-## Criterios analíticos pendientes
+### PDR.CSV
 
-La regla de completitud mínima para considerar válido un promedio todavía debe definirse en la metodología del artículo. No introducir un valor de 75 % u 80 % como si ya se hubiera adoptado.
+Contiene el resultado de las consultas de confirmación realizadas al LA66 después de los comandos de transmisión aceptados.
+
+**Columnas:**
+
+`Fecha,Hora,N_Transmitidos_periodo,N_ACK_periodo,PDR_ventana_pct,Transmitidos_acumulados_desde_encendido,ACK_acumulados_desde_encendido,PDR_acumulado_pct,Estado`
+
+En esta versión del programa, los porcentajes almacenados en `PDR.CSV` se calculan a partir de confirmaciones ACK y comandos de envío aceptados. No representan necesariamente el porcentaje de paquetes únicos recibidos en TTN.
+
+## 3. Formato del paquete LoRaWAN
+
+El programa prepara un paquete de siete bytes:
+
+| Bytes | Variable | Codificación |
+|---|---|---|
+| 1–2 | PM2.5 | Entero de 16 bits sin signo, multiplicado por 10 |
+| 3–4 | Temperatura | Entero de 16 bits con signo, multiplicado por 10 |
+| 5–6 | Humedad relativa | Entero de 16 bits sin signo, multiplicado por 10 |
+| 7 | Minutos válidos | Número de minutos con lecturas válidas dentro de la ventana de 10 minutos |
+
+Los campos de 16 bits se codifican con el byte más significativo primero.
+
+El puerto LoRaWAN utilizado es el **2**.
+
+## 4. Procesamiento de datos
+
+El promedio de cada minuto se calcula a partir de las lecturas válidas disponibles.
+
+Para las ventanas de diez minutos, el programa acumula las lecturas válidas y calcula un promedio considerando el total de muestras aceptadas.
+
+En esta versión del código, los promedios de diez minutos se preparan para su transmisión, pero no se almacenan en un archivo `PM25_10M.CSV`.
+
+## 5. Archivos del estudio
+
+Los registros utilizados en los análisis de P1–P5 se encuentran organizados en la carpeta [datos_ejemplo](../datos_ejemplo/). Los archivos procesados deben distinguirse de los archivos originales generados por el nodo.
