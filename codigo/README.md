@@ -108,7 +108,7 @@ También se utilizan bibliotecas estándar de C/C++ para operaciones matemática
 2. Instalar las bibliotecas necesarias para el funcionamiento del programa.
 3. Conectar los módulos de acuerdo con el esquema eléctrico del sistema.
 4. Configurar previamente el módulo LA66 para la red LoRaWAN correspondiente.
-5. Abrir el archivo `Monitoreo_SEN66_LA66_PDR.ino`.
+5. Abrir el archivo `Monitoreo_SEN66_LA66_PDR`.
 6. Compilar y cargar el programa en el Arduino Mega 2560.
 7. Abrir el Monitor Serie a 115200 baudios para verificar la inicialización y las mediciones.
 8. Comprobar los registros almacenados en la tarjeta microSD.
