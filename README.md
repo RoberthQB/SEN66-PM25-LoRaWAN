@@ -1,111 +1,144 @@
 # Sistema de monitoreo de PM2.5 basado en el sensor SEN66
 
-**Proyecto:** Desarrollo y evaluación de un sistema de bajo costo para la medición de PM2.5 basado en el sensor SEN66
+**Proyecto:** Desarrollo y evaluación de un sistema de bajo costo para la medición de PM2.5 basado en el sensor SEN66.
 
-**Autores:** Adailton Javier Aguilar Concha y Roberth Quispe Bustamante
+**Autores:** Adailton Javier Aguilar Concha y Roberth Quispe Bustamante.
 
 **Institución:** Universidad Nacional de San Agustín de Arequipa, Perú.
 
 ## 1. Descripción del proyecto
 
-Este repositorio contiene el código fuente, los diagramas, la documentación técnica y los registros disponibles del sistema de monitoreo de material particulado fino (PM2.5), desarrollado para su evaluación en Arequipa, Perú.
+Este repositorio contiene el código fuente, los diagramas, los registros experimentales y la documentación técnica de un sistema de bajo costo desarrollado para el monitoreo de material particulado fino (PM2.5) en Arequipa, Perú.
 
-El sistema integra un sensor Sensirion SEN66 y un Arduino Mega 2560 para adquirir mediciones de PM2.5, temperatura y humedad relativa. Los datos se almacenan en una tarjeta microSD, utilizando un reloj DS3231 para registrar la fecha y hora de cada medición.
+El sistema integra un sensor Sensirion SEN66 y un Arduino Mega 2560 para la adquisición de concentraciones de PM2.5, temperatura y humedad relativa. Las mediciones se almacenan en una tarjeta microSD, utilizando un reloj en tiempo real DS3231 para registrar la fecha y hora de cada lectura.
 
-Asimismo, incorpora una pantalla LCD de 20×4 para la visualización local y un módulo Dragino LA66 para solicitar transmisiones mediante LoRaWAN hacia la plataforma The Things Network (TTN).
+Asimismo, incorpora una pantalla LCD de 20×4 para la visualización local y un módulo Dragino LA66 para la comunicación inalámbrica mediante LoRaWAN hacia la plataforma The Things Network (TTN).
 
-## 2. Componentes principales
+## 2. Componentes del sistema
 
-- Sensor Sensirion SEN66.
-- Arduino Mega 2560.
-- Módulo Dragino LA66 LoRaWAN Shield.
-- Gateway Dragino LPS8N.
-- Reloj en tiempo real DS3231.
-- Módulo y tarjeta microSD.
-- Pantalla LCD 20×4 con interfaz I2C.
-- Sistema de alimentación y componentes auxiliares.
+| Componente | Función |
+|---|---|
+| Sensirion SEN66 | Medición de PM2.5, temperatura y humedad relativa. |
+| Arduino Mega 2560 | Adquisición, procesamiento y control del sistema. |
+| Dragino LA66 LoRaWAN Shield | Transmisión inalámbrica de datos. |
+| Dragino LPS8N | Puerta de enlace LoRaWAN. |
+| RTC DS3231 | Registro de fecha y hora. |
+| Módulo microSD | Almacenamiento local de mediciones. |
+| LCD 20×4 | Visualización de las variables medidas. |
+| Sistema de alimentación | Suministro de energía a los componentes. |
 
 ## 3. Funcionamiento del sistema
 
-El programa realiza las siguientes operaciones:
+El sistema realiza las siguientes operaciones:
 
-1. Inicializa los componentes del sistema y comprueba su disponibilidad.
-2. Adquiere las mediciones del SEN66 aproximadamente cada segundo.
-3. Almacena las lecturas con fecha y hora en la tarjeta microSD.
-4. Calcula promedios por minuto a partir de las lecturas válidas.
-5. Prepara promedios de 10 minutos para su transmisión mediante LoRaWAN.
-6. Registra las respuestas de confirmación del módulo LA66.
-7. Muestra las mediciones disponibles en la pantalla LCD.
+1. Inicialización del Arduino Mega 2560 y de los módulos conectados.
+2. Adquisición de PM2.5, temperatura y humedad relativa aproximadamente cada segundo.
+3. Verificación de las lecturas y almacenamiento en microSD con fecha y hora.
+4. Cálculo de promedios por minuto a partir de las mediciones válidas.
+5. Cálculo de promedios de 10 minutos para la comunicación LoRaWAN.
+6. Codificación de las variables en paquetes de 7 bytes.
+7. Solicitud de transmisión mediante el módulo Dragino LA66.
+8. Registro de las respuestas de confirmación de los paquetes.
+9. Visualización de las mediciones mediante la pantalla LCD.
+10. Finalización del monitoreo al cumplirse la duración configurada.
 
-El firmware disponible incorpora una duración de monitoreo configurable. Esta modificación requiere verificación experimental con el hardware.
-
-## 4. Evaluación experimental
-
-La evaluación se organizó en cinco puntos de monitoreo de Arequipa, distribuidos en tres etapas.
-
-| Etapa | Puntos | Duración | Evaluación |
-|---|---|---|---|
-| Funcionamiento | P1: Óvalo Mariscal Castilla y P2: Av. Independencia | 8 h por punto | Adquisición y almacenamiento de datos. |
-| Comparación | P3: Fundo Maldonado y P4: Fundo Santa Martha | 14 h por punto | Comparación SEN66 con registros procesados TISCH. |
-| Comunicación | P5: Av. Ejército | 9 h | Comunicación LoRaWAN y recepción de mensajes en TTN. |
-
-En P1 y P2 se analizaron 2880 registros procesados por punto, con concentraciones promedio de 37,90 y 40,02 µg/m³, respectivamente.
-
-En P3 y P4 se calcularon indicadores MBE, MAE y RMSE a partir de las diferencias entre los registros del SEN66 y los valores procesados disponibles del equipo TISCH.
-
-En P5 se identificaron 54 mensajes registrados en TTN, con un PDR preliminar de 98,18 %, calculado bajo el supuesto de 55 transmisiones.
-
-## 5. Contenido del repositorio
-
-| Carpeta | Contenido |
-|---|---|
-| [codigo](codigo/) | Código fuente Arduino y explicación de su funcionamiento. |
-| [datos_ejemplo](datos_ejemplo/) | Archivos CSV y registros de las pruebas P1–P5. |
-| [diagramas](diagramas/) | Arquitectura del sistema, conexiones y diagrama de flujo. |
-| [docs](docs/) | Documentación técnica, instalación, funcionamiento y LoRaWAN. |
-| [imagenes](imagenes/) | Fotografías del prototipo y los puntos de monitoreo. |
-| [videos](videos/) | Información y enlaces del material audiovisual del proyecto. |
-
-## 6. Código fuente
-
-El programa principal se encuentra disponible en:
-
-[Monitoreo_SEN66_LA66_PDR.ino](codigo/Monitoreo_SEN66_LA66_PDR.ino)
-
-El firmware fue desarrollado para Arduino Mega 2560 y permite configurar la duración del monitoreo mediante la siguiente constante:
+La duración se configura en el programa mediante:
 
 `const unsigned long DURACION_HORAS = 8UL;`
 
-El valor puede modificarse según la duración requerida para cada prueba.
+## 4. Evaluación experimental
 
-Para conocer las bibliotecas necesarias, las conexiones y el procedimiento de instalación, consultar la [documentación técnica](docs/instalacion.md).
+La evaluación experimental comprendió cinco puntos de monitoreo ubicados en Arequipa, distribuidos en tres etapas.
 
-## 7. Archivos generados
+| Etapa | Punto de monitoreo | Duración | Evaluación |
+|---|---|---|---|
+| 1 | P1: Óvalo Mariscal Castilla | 8 h | Funcionamiento y almacenamiento. |
+| 1 | P2: Av. Independencia | 8 h | Funcionamiento y almacenamiento. |
+| 2 | P3: Fundo Maldonado, Socabaya | 14 h | Comparación con registros procesados TISCH. |
+| 2 | P4: Fundo Santa Martha, Socabaya | 14 h | Comparación con registros procesados TISCH. |
+| 3 | P5: Av. Ejército | 9 h | Comunicación LoRaWAN y recepción en TTN. |
 
-Durante el funcionamiento, el programa utiliza tres archivos CSV:
+### 4.1. Funcionamiento y almacenamiento
+
+En los puntos P1 y P2 se analizaron 2880 registros procesados por punto, correspondientes a periodos de 8 horas, con intervalos de 10 segundos.
+
+Las concentraciones promedio de PM2.5 fueron de 37,90 µg/m³ en P1 y 40,02 µg/m³ en P2. Los archivos procesados presentaron una completitud del 100 % durante los periodos analizados.
+
+### 4.2. Comparación con registros TISCH
+
+En los puntos P3 y P4 se compararon las concentraciones registradas por el SEN66 con los valores procesados disponibles del equipo TISCH, considerando intervalos equivalentes de 10 minutos.
+
+| Punto | SEN66 (µg/m³) | TISCH (µg/m³) | MBE (µg/m³) | MAE (µg/m³) | RMSE (µg/m³) |
+|---|---:|---:|---:|---:|---:|
+| P3 | 30,79 | 33,38 | -2,59 | 2,98 | 3,57 |
+| P4 | 28,37 | 30,96 | -2,58 | 2,97 | 3,56 |
+
+La evaluación se realizó mediante una comparación descriptiva de los registros procesados disponibles.
+
+### 4.3. Comunicación LoRaWAN
+
+En el punto P5 se evaluaron los mensajes recibidos mediante LoRaWAN en la plataforma TTN, durante un periodo de 9 horas.
+
+Se identificaron 54 mensajes entre las 07:40 y las 16:30 horas, con intervalos consecutivos de 10 minutos. Considerando preliminarmente 55 transmisiones, se calculó un PDR estimado de 98,18 %.
+
+## 5. Estructura del repositorio
+
+| Carpeta | Contenido |
+|---|---|
+| [codigo/](codigo/) | Código Arduino del sistema de monitoreo. |
+| [datos_ejemplo/](datos_ejemplo/) | Registros experimentales de los puntos P1–P5. |
+| [diagramas/](diagramas/) | Arquitectura, conexiones y flujo de funcionamiento. |
+| [docs/](docs/) | Documentación técnica del sistema. |
+| [imagenes/](imagenes/) | Fotografías del prototipo y las pruebas. |
+| [videos/](videos/) | Material audiovisual de las pruebas del sistema. |
+
+## 6. Código fuente
+
+El programa principal del sistema se encuentra disponible en:
+
+[Monitoreo_SEN66_LA66_PDR.ino](codigo/Monitoreo_SEN66_LA66_PDR.ino)
+
+La documentación para su configuración y funcionamiento se encuentra en:
+
+- [Instalación y configuración](docs/instalacion.md)
+- [Funcionamiento del sistema](docs/funcionamiento.md)
+- [Conexiones eléctricas](docs/conexiones.md)
+- [Comunicación LoRaWAN](docs/lorawan.md)
+- [Formato de datos](docs/formato-datos.md)
+- [Pruebas experimentales](docs/pruebas.md)
+
+## 7. Archivos de almacenamiento
+
+El programa genera los siguientes archivos CSV en la tarjeta microSD:
 
 | Archivo | Descripción |
 |---|---|
 | `PM25SEG.CSV` | Lecturas individuales con fecha, hora y estado de validez. |
 | `PM25MIN.CSV` | Promedios por minuto y cantidad de muestras válidas. |
-| `PDR.CSV` | Registros de los envíos aceptados y resultados de confirmación ACK. |
+| `PDR.CSV` | Registro de envíos aceptados y confirmaciones ACK del módulo LA66. |
 
-Los registros de confirmación ACK no equivalen necesariamente a la tasa de mensajes recibidos en TTN.
+Los paquetes LoRaWAN contienen 7 bytes destinados a representar PM2.5, temperatura, humedad relativa y cantidad de minutos válidos de la ventana de medición.
 
 ## 8. Alcances y restricciones
 
-Los periodos de monitoreo analizados fueron inferiores a 24 horas, por lo que no permiten determinar el cumplimiento del ECA peruano para PM2.5 correspondiente a ese periodo de promedio.
+El sistema permite adquirir, procesar y almacenar mediciones de PM2.5, temperatura y humedad relativa, así como transmitir información mediante LoRaWAN.
 
-Asimismo, debido a las limitaciones presupuestarias para contratar el servicio completo de medición gravimétrica, la comparación con el equipo TISCH se realizó utilizando registros procesados disponibles. Por ello, los resultados no constituyen una validación gravimétrica independiente del SEN66.
+La evaluación experimental se desarrolló durante periodos inferiores a 24 horas, por lo que los resultados no permiten determinar el cumplimiento de los Estándares de Calidad Ambiental (ECA) para Aire del Perú correspondientes a ese periodo de promedio.
 
-En cuanto a LoRaWAN, el PDR calculado es preliminar y requiere verificar el número de transmisiones efectivamente realizadas y su correspondencia con los registros de TTN.
+La comparación con el equipo TISCH se realizó utilizando registros procesados disponibles, debido a las limitaciones presupuestarias para contratar el servicio completo de medición gravimétrica. Por ello, los resultados no constituyen una validación gravimétrica independiente del sensor SEN66.
 
-## 9. Documentación audiovisual
+El cálculo del PDR se considera preliminar debido a que requiere confirmar el número de paquetes efectivamente transmitidos y su correspondencia con los registros recibidos en TTN.
 
-Los videos de funcionamiento del nodo, almacenamiento de datos y comunicación LoRaWAN se documentan en la carpeta [videos](videos/).
+## 9. Material audiovisual
 
-Los enlaces a Google Drive deben incorporarse cuando se haya confirmado el acceso público al material.
+El material audiovisual del funcionamiento del nodo, las pruebas de adquisición y almacenamiento de datos y la comunicación LoRaWAN se encuentra organizado en la carpeta [videos/](videos/).
 
-## 10. Licencia
+## 10. Autores
 
-Este repositorio incluye un archivo [LICENSE](LICENSE) con la licencia MIT.
+**Adailton Javier Aguilar Concha**
+
+**Roberth Quispe Bustamante**
+
+Escuela Profesional de Ingeniería Electrónica  
+Universidad Nacional de San Agustín de Arequipa  
+Arequipa, Perú.
