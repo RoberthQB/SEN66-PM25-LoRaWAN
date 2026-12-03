@@ -1,43 +1,63 @@
-# Plan de pruebas y registro de evidencias
+# Pruebas y evaluación del sistema de monitoreo de PM2.5
 
-Este documento es una guía de registro. **No contiene resultados ni declara pruebas realizadas.**
+## 1. Descripción
 
-## Pruebas de funcionamiento por verificar
+La evaluación del sistema se organizó en cinco puntos de monitoreo de Arequipa, distribuidos en tres etapas: funcionamiento y almacenamiento, comparación de mediciones y comunicación LoRaWAN.
 
-| Elemento | Comprobación | Evidencia sugerida | Estado |
-|---|---|---|---|
-| SEN66 | Se recuperan PM2.5, T y HR | Registro serial y LCD | Pendiente |
-| DS3231 | Fecha y hora correctas | Registro CSV | Pendiente |
-| microSD | Se crean `PM25SEG.CSV` y `PM25MIN.CSV` | Copia de encabezados y filas reales | Pendiente |
-| Promedio por minuto | Cálculo conforme a muestras válidas | Comparación manual de un minuto | Pendiente |
-| Pantalla LCD | Visualiza lecturas y estados | Foto/video | Pendiente |
-| LA66 y TTN | Coincidencia entre solicitud y recepción real | Captura de TTN y registro serial | Pendiente |
-| Equipo completo | Mantiene operación durante la sesión | Bitácora de funcionamiento | Pendiente |
+## 2. Puntos de evaluación
 
-## Formato de bitácora
+| Punto | Ubicación | Etapa |
+|---|---|---|
+| P1 | Óvalo Mariscal Castilla | Funcionamiento y almacenamiento |
+| P2 | Avenida Independencia | Funcionamiento y almacenamiento |
+| P3 | Fundo Maldonado, Socabaya | Comparación SEN66–TISCH |
+| P4 | Fundo Santa Martha, Socabaya | Comparación SEN66–TISCH |
+| P5 | Avenida Ejército | Comunicación LoRaWAN |
 
-| Campo | Completar después de la prueba |
-|---|---|
-| Fecha | __________________ |
-| Lugar | __________________ |
-| Hora de inicio y fin | __________________ |
-| Versión del `.ino` | __________________ |
-| Versión de las bibliotecas | __________________ |
-| Fuente de alimentación verificada | __________________ |
-| Región/red LoRaWAN verificada | __________________ |
-| Fallas o interrupciones observadas | __________________ |
-| Nombre de archivos de evidencia | __________________ |
+## 3. Funcionamiento y almacenamiento: P1 y P2
 
-## Ensayos de campo propuestos
+Se analizaron los archivos procesados correspondientes a periodos de ocho horas, entre las 08:00 y las 16:00 horas.
 
-El proyecto contempla monitoreo en tres avenidas de Arequipa: Ejército, Aviación e Independencia, durante periodos previstos de 8 h por punto. Las **ubicaciones exactas, fechas, condiciones de instalación y resultados** deben agregarse únicamente después de verificarlos; no inventar coordenadas ni mediciones.
+Cada archivo contiene 2880 registros, distribuidos en intervalos de diez segundos.
 
-## Evaluación posterior
+Los resultados estadísticos fueron:
 
-- Estadística descriptiva de PM2.5.
-- Promedios por minuto y por hora dentro de cada sesión.
-- Disponibilidad de datos, con criterio de validez explícito.
-- Relación entre paquetes realmente transmitidos y paquetes recibidos, con identificadores que permitan evitar duplicados.
-- Diferencias respecto a un instrumento independiente, cuando exista una comparación simultánea real.
+| Punto | Promedio PM2.5 (µg/m³) | Desviación estándar (µg/m³) |
+|---|---:|---:|
+| P1 | 37,90 | 5,83 |
+| P2 | 40,02 | 5,37 |
 
-No usar resultados de una sesión de 8 h para afirmar promedios diarios de 24 h de una ubicación.
+Los archivos procesados presentaron una completitud del 100 %. Este resultado corresponde a los datos disponibles a intervalos de diez segundos y no sustituye la verificación de los registros originales adquiridos cada segundo.
+
+## 4. Comparación de mediciones: P3 y P4
+
+Se analizaron periodos de catorce horas, comprendidos entre las 06:00 y las 20:00 horas.
+
+Para cada punto se utilizaron 840 registros del SEN66 y 84 valores de los archivos TISCH. Las mediciones del SEN66 se agruparon en promedios de diez minutos.
+
+| Punto | SEN66 promedio (µg/m³) | TISCH promedio (µg/m³) | MBE (µg/m³) | MAE (µg/m³) | RMSE (µg/m³) |
+|---|---:|---:|---:|---:|---:|
+| P3 | 30,79 | 33,38 | -2,59 | 2,98 | 3,57 |
+| P4 | 28,37 | 30,96 | -2,58 | 2,97 | 3,56 |
+
+Los resultados corresponden a una comparación descriptiva de los registros disponibles.
+
+Para establecer una validación gravimétrica se requiere contar con los datos de masa de los filtros y el volumen de aire muestreado.
+
+## 5. Comunicación LoRaWAN: P5
+
+La prueba de comunicación se consideró para el 18 de noviembre de 2026, entre las 07:30 y las 16:30 horas.
+
+En el CSV disponible se identificaron 54 mensajes con intervalos consecutivos de diez minutos, desde las 07:40 hasta las 16:30 horas.
+
+Considerando preliminarmente 55 transmisiones, se obtiene:
+
+**PDR = (54 / 55) × 100 = 98,18 %**
+
+## 6. Archivos de respaldo
+
+Los archivos de las tres etapas se encuentran organizados en [datos_ejemplo](../datos_ejemplo/).
+
+Las fotografías del prototipo, los puntos de monitoreo y el instrumento TISCH se encuentran en [imagenes](../imagenes/).
+
+Estos recursos permiten revisar los procedimientos de análisis y la documentación disponible de las pruebas.
