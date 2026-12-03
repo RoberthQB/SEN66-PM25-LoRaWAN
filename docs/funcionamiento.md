@@ -1,54 +1,53 @@
-# Funcionamiento del programa Arduino
+# Funcionamiento del sistema de monitoreo SEN66
 
-## Funcionamiento del sistema de monitoreo
+## 1. Descripción general
 
-El sistema utiliza un sensor SEN66 para adquirir mediciones de concentración de PM2.5, temperatura y humedad relativa. La comunicación con el Arduino Mega 2560 se realiza mediante el protocolo I2C.
+El programa desarrollado para Arduino Mega 2560 permite adquirir mediciones de PM2.5, temperatura y humedad relativa, registrar los datos en una tarjeta microSD y solicitar su transmisión mediante LoRaWAN.
 
-El SEN66 procesa internamente las señales ópticas y proporciona los valores de concentración de partículas. El Arduino obtiene estas mediciones mediante la biblioteca Sensirion I2C SEN66 y verifica su validez antes de utilizarlas.
+## 2. Inicialización
 
-El programa de referencia realiza lecturas aproximadamente cada segundo y registra las mediciones en una tarjeta microSD, utilizando la fecha y hora proporcionadas por el DS3231.
+Al encender el sistema, el programa configura las interfaces de comunicación e inicializa el sensor SEN66, el reloj DS3231, la tarjeta microSD y la pantalla LCD.
 
-Asimismo, calcula promedios por minuto de PM2.5, temperatura y humedad relativa. Los registros individuales y los promedios se almacenan en archivos CSV independientes.
+El módulo LA66 se comunica mediante UART y debe contar previamente con los parámetros necesarios para utilizar la red LoRaWAN.
 
-La comunicación inalámbrica se realiza mediante el módulo Dragino LA66, que permite solicitar la transmisión de información por LoRaWAN hacia la plataforma The Things Network (TTN), a través de una puerta de enlace compatible.
+## 3. Adquisición y almacenamiento
 
-La recepción efectiva de los paquetes debe verificarse en TTN durante las pruebas de funcionamiento.
+El Arduino solicita mediciones del SEN66 aproximadamente cada segundo.
 
-## 1. Inicio
+El programa comprueba la validez de las lecturas y almacena los resultados en `PM25SEG.CSV`, incluyendo la fecha y hora proporcionadas por el DS3231.
 
-El programa inicializa el bus I2C, la LCD, el RTC DS3231, la microSD, el SEN66 y la interfaz serie del LA66. Muestra el estado de los módulos por el monitor serial y la LCD.
+Al finalizar cada minuto, calcula los promedios de PM2.5, temperatura y humedad relativa a partir de las lecturas válidas. Estos resultados se guardan en `PM25MIN.CSV`.
 
-## 2. Adquisición
+## 4. Procesamiento de diez minutos
 
-Se programa una lectura aproximadamente cada 1000 ms. La fecha y hora se obtienen del DS3231. Se evita procesar dos muestras con el mismo segundo del RTC.
+El programa acumula las mediciones válidas correspondientes a ventanas completas de diez minutos.
 
-La biblioteca `SensirionI2cSen66.h` recupera PM2.5, temperatura y humedad. El Arduino no ejecuta una calibración óptica; los valores de PM2.5 ya proceden del procesamiento interno del SEN66.
+La primera ventana parcial posterior al encendido se descarta para la transmisión. El procesamiento comienza en el siguiente límite de diez minutos del reloj.
 
-El programa aplica comprobaciones básicas de rango y de valor numérico finito para marcar las lecturas válidas. **No se ha implementado un ajuste experimental de PM2.5 por humedad o por comparación con otro instrumento**.
+Al finalizar cada ventana, el Arduino calcula los promedios y prepara un paquete LoRaWAN de siete bytes.
 
-## 3. Registro por segundo
+Si no existen muestras válidas durante una ventana completa, no se prepara un paquete.
 
-Si el RTC y la microSD están disponibles, se escribe una fila en `PM25SEG.CSV`. Si una lectura no supera las verificaciones básicas, se registra como `NA` con el indicador de validez en cero.
+## 5. Transmisión LoRaWAN
 
-## 4. Promedios por minuto
+Los datos se envían al Dragino LA66 mediante comandos AT por UART.
 
-Al cambiar el minuto del RTC se promedian las muestras válidas del intervalo. Se almacena el resultado y su número de muestras válidas en `PM25MIN.CSV`. Cuando no existen muestras válidas, se documenta el minuto con valores `NA`.
+El programa solicita un envío confirmado a través del puerto LoRaWAN 2 y posteriormente consulta el estado de confirmación mediante `AT+CFS=?`.
 
-El valor `MIN_VALIDAS_PARA_ENVIO` está establecido en `1` en el archivo de referencia. **No es un umbral metodológico validado de calidad**; debe revisarse antes de la evaluación definitiva.
+Los resultados de las confirmaciones se registran en `PDR.CSV`.
 
-## 5. Comunicación LoRaWAN
+## 6. Visualización local
 
-La versión de referencia mantiene **un solo promedio pendiente**, intenta comprobar la unión del LA66 con la red y solicita su envío cuando corresponde. Si un promedio nuevo sustituye a uno pendiente, puede perderse el anterior en la cola de transmisión. Por tanto, **no puede afirmarse que se transmiten todos los promedios ni que TTN los recibe todos**.
+La pantalla LCD de 20×4 muestra de manera alternada:
 
-Tampoco implementa un paquete que contenga 15 promedios de un minuto cada 15 minutos. Si ese es el diseño final seleccionado, se deberá actualizar el código y esta documentación.
+- Mediciones de PM2.5, temperatura y humedad relativa.
+- Información del proyecto.
+- Fecha, hora y estado de los módulos.
 
-## 6. Visualización
+## 7. Continuidad del registro
 
-La LCD alterna pantallas de valores medidos, fecha/hora y datos de presentación del proyecto. Los estados presentados deben interpretarse con las verificaciones adicionales del monitor serial y TTN.
+El almacenamiento local permite conservar las mediciones disponibles aunque la transmisión inalámbrica presente dificultades.
 
-## 7. Limitaciones conocidas por documentación
+El programa informa mediante el Monitor Serie los errores detectados durante la inicialización, adquisición y comunicación.
 
-- Aún no se dispone aquí de resultados de validación experimental.
-- Las transmisiones y su recepción efectiva deben contrastarse con los registros de TTN.
-- Las condiciones de alimentación, configuración regional y cobertura deben verificarse en el montaje final.
-- El intervalo operativo puede variar por retardos de procesamiento o comunicación; no se deben fabricar registros para cubrir muestras ausentes.
+Los archivos CSV permiten revisar posteriormente la secuencia temporal y la disponibilidad de las mediciones.
