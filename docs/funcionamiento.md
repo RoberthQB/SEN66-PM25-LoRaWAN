@@ -1,65 +1,53 @@
-# Instalación y puesta en funcionamiento
+# Funcionamiento del sistema de monitoreo SEN66
 
-## 1. Requisitos
+## 1. Descripción general
 
-Para utilizar el código del sistema se requiere:
+El programa desarrollado para Arduino Mega 2560 permite adquirir mediciones de PM2.5, temperatura y humedad relativa, registrar los datos en una tarjeta microSD y solicitar su transmisión mediante LoRaWAN.
 
-- Arduino Mega 2560.
-- Arduino IDE.
-- Sensor Sensirion SEN66.
-- RTC DS3231.
-- Módulo y tarjeta microSD.
-- Pantalla LCD I2C de 20×4.
-- Dragino LA66 LoRaWAN Shield.
-- Sistema de alimentación compatible con los componentes.
+## 2. Inicialización
 
-Para transmitir datos también se requiere una configuración LoRaWAN compatible y acceso a una red que permita recibir los mensajes.
+Al encender el sistema, el programa configura las interfaces de comunicación e inicializa el sensor SEN66, el reloj DS3231, la tarjeta microSD y la pantalla LCD.
 
-## 2. Bibliotecas de Arduino
+El módulo LA66 se comunica mediante UART y debe contar previamente con los parámetros necesarios para utilizar la red LoRaWAN.
 
-El programa utiliza las bibliotecas:
+## 3. Adquisición y almacenamiento
 
-- `Wire.h`
-- `SPI.h`
-- `SD.h`
-- `SoftwareSerial.h`
-- `SensirionI2cSen66.h`
-- `LiquidCrystal_I2C.h`
-- `RTClib.h`
+El Arduino solicita mediciones del SEN66 aproximadamente cada segundo.
 
-Las bibliotecas externas deben instalarse en el entorno Arduino antes de compilar el programa.
+El programa comprueba la validez de las lecturas y almacena los resultados en `PM25SEG.CSV`, incluyendo la fecha y hora proporcionadas por el DS3231.
 
-## 3. Preparación del programa
+Al finalizar cada minuto, calcula los promedios de PM2.5, temperatura y humedad relativa a partir de las lecturas válidas. Estos resultados se guardan en `PM25MIN.CSV`.
 
-1. Abrir Arduino IDE.
-2. Seleccionar la placa **Arduino Mega 2560**.
-3. Abrir el programa `Monitoreo_SEN66_LA66_PDR.ino`, disponible en la carpeta [codigo](../codigo/).
-4. Seleccionar el puerto correspondiente al Arduino.
-5. Compilar el programa y comprobar que no aparezcan errores.
-6. Cargar el programa en la placa.
+## 4. Procesamiento de diez minutos
 
-## 4. Verificación inicial
+El programa acumula las mediciones válidas correspondientes a ventanas completas de diez minutos.
 
-Después de cargar el programa, abrir el Monitor Serie a **115200 baudios**.
+La primera ventana parcial posterior al encendido se descarta para la transmisión. El procesamiento comienza en el siguiente límite de diez minutos del reloj.
 
-Revisar los mensajes de inicialización del RTC, la microSD y el sensor SEN66.
+Al finalizar cada ventana, el Arduino calcula los promedios y prepara un paquete LoRaWAN de siete bytes.
 
-Comprobar que se muestran lecturas de PM2.5, temperatura y humedad relativa.
+Si no existen muestras válidas durante una ventana completa, no se prepara un paquete.
 
-Verificar que la pantalla LCD presenta los datos y que la tarjeta microSD contiene los archivos generados.
+## 5. Transmisión LoRaWAN
 
-## 5. Verificación de la comunicación
+Los datos se envían al Dragino LA66 mediante comandos AT por UART.
 
-Comprobar que el módulo LA66 dispone de una configuración LoRaWAN compatible con la red utilizada.
+El programa solicita un envío confirmado a través del puerto LoRaWAN 2 y posteriormente consulta el estado de confirmación mediante `AT+CFS=?`.
 
-Los mensajes transmitidos pueden consultarse en la plataforma The Things Network (TTN), mediante la aplicación y el dispositivo registrados para la prueba.
+Los resultados de las confirmaciones se registran en `PDR.CSV`.
 
-La recepción de mensajes debe comprobarse directamente en TTN y no solamente mediante los mensajes del Monitor Serie.
+## 6. Visualización local
 
-## 6. Consideraciones
+La pantalla LCD de 20×4 muestra de manera alternada:
 
-Antes de iniciar el monitoreo es necesario comprobar la fecha y hora del reloj DS3231.
+- Mediciones de PM2.5, temperatura y humedad relativa.
+- Información del proyecto.
+- Fecha, hora y estado de los módulos.
 
-Si el reloj informa una pérdida de alimentación, el programa puede ajustarlo con la fecha y hora de compilación. Por ello, se debe verificar su configuración antes de utilizar los registros en el análisis.
+## 7. Continuidad del registro
 
-Las conexiones y la alimentación del sistema deben corresponder al esquema eléctrico documentado y a las especificaciones de los módulos.
+El almacenamiento local permite conservar las mediciones disponibles aunque la transmisión inalámbrica presente dificultades.
+
+El programa informa mediante el Monitor Serie los errores detectados durante la inicialización, adquisición y comunicación.
+
+Los archivos CSV permiten revisar posteriormente la secuencia temporal y la disponibilidad de las mediciones.
