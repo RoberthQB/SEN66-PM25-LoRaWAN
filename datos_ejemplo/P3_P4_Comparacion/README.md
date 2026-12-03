@@ -9,8 +9,8 @@ Las pruebas se realizaron en dos puntos ubicados en el distrito de Socabaya, Are
 
 | Punto | Ubicación | Fecha | Horario | Duración |
 |---|---|---|---|---|
-| P3 | Fundo Maldonado | 01/12/2026 | 06:00–20:00 | 14 h |
-| P4 | Fundo Santa Martha | 30/11/2026 | 06:00–20:00 | 14 h |
+| P3 | Fundo Maldonado - Socabaya | 01/12/2026 | 06:00–20:00 | 14 h |
+| P4 | Fundo Santa Martha - Socabaya | 30/11/2026 | 06:00–20:00 | 14 h |
 
 ## 2. Archivos disponibles
 
