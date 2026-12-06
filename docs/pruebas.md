@@ -10,8 +10,8 @@ La evaluación del sistema se organizó en cinco puntos de monitoreo de Arequipa
 |---|---|---|
 | P1 | Óvalo Mariscal Castilla | Funcionamiento y almacenamiento |
 | P2 | Avenida Independencia | Funcionamiento y almacenamiento |
-| P3 | Fundo Maldonado, Socabaya | Comparación SEN66–TISCH |
-| P4 | Fundo Santa Martha, Socabaya | Comparación SEN66–TISCH |
+| P3 | Fundo Maldonado, Socabaya | Comparación gravimétrica |
+| P4 | Fundo Santa Marta, Socabaya | Comparación gravimétrica |
 | P5 | Avenida Ejército | Comunicación LoRaWAN |
 
 ## 3. Funcionamiento y almacenamiento: P1 y P2
@@ -31,18 +31,26 @@ Los archivos procesados presentaron una completitud del 100 %. Este resultado co
 
 ## 4. Comparación de mediciones: P3 y P4
 
-Se analizaron periodos de catorce horas, comprendidos entre las 06:00 y las 20:00 horas.
+La comparación de las concentraciones de PM2.5 se realizó durante periodos de 24 horas en el Fundo Maldonado y el Fundo Santa Marta.
 
-Para cada punto se utilizaron 840 registros del SEN66 y 84 valores de los archivos TISCH. Las mediciones del SEN66 se agruparon en promedios de diez minutos.
+Para cada punto se analizaron 1440 registros del SEN66, correspondientes a intervalos de un minuto, y una concentración gravimétrica de 24 horas.
 
-| Punto | SEN66 promedio (µg/m³) | TISCH promedio (µg/m³) | MBE (µg/m³) | MAE (µg/m³) | RMSE (µg/m³) |
-|---|---:|---:|---:|---:|---:|
-| P3 | 30,79 | 33,38 | -2,59 | 2,98 | 3,57 |
-| P4 | 28,37 | 30,96 | -2,58 | 2,97 | 3,56 |
+| Punto | SEN66 (µg/m³) | Gravimétrico (µg/m³) | Error relativo (%) |
+|---|---:|---:|---:|
+| P3 | 30,38 | 33,36 | 8,94 |
+| P4 | 28,09 | 30,94 | 9,20 |
 
-Los resultados corresponden a una comparación descriptiva de los registros disponibles.
+Los indicadores obtenidos considerando los dos pares de concentraciones diarias fueron:
 
-Para establecer una validación gravimétrica se requiere contar con los datos de masa de los filtros y el volumen de aire muestreado.
+| Indicador | Resultado (µg/m³) |
+|---|---:|
+| MBE | -2,91 |
+| MAE | 2,91 |
+| RMSE | 2,92 |
+
+Las concentraciones gravimétricas se sustentan en los registros de control de calidad del laboratorio, los cuales incluyen las masas de los filtros y el volumen de aire muestreado.
+
+Los registros experimentales, los documentos de respaldo y los cálculos se encuentran en [P3_P4_Comparacion](../datos_ejemplo/P3_P4_Comparacion/).
 
 ## 5. Comunicación LoRaWAN: P5
 
