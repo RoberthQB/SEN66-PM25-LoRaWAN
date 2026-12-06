@@ -77,6 +77,10 @@ Adicionalmente, se incluyen fotografías del muestreador TISCH para complementar
 
 Los registros de control de calidad y los resultados de las mediciones gravimétricas se encuentran disponibles en [P3_P4_Comparacion](../datos_ejemplo/P3_P4_Comparacion/).
 
+El nodo SEN66 se instaló sobre la superficie exterior del gabinete del instrumento gravimétrico mediante cinta adhesiva de doble cara, a una altura aproximada de 1 m respecto al suelo. La distancia entre las entradas de aire de ambos instrumentos se estimó entre 0,6 y 0,7 m.
+
+![Instalación del nodo SEN66 sobre el instrumento gravimétrico](Instalacion_SEN66_Gravimetrico.jpeg)
+
 ### 6.3. Comunicación LoRaWAN (P5)
 
 Las fotografías de Avenida Ejército documentan la ubicación y colocación del prototipo SEN66 en el punto destinado a la evaluación de la comunicación LoRaWAN mediante The Things Network (TTN).
