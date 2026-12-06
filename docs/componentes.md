@@ -153,3 +153,50 @@ El funcionamiento general del sistema se desarrolla mediante la siguiente secuen
 - [DS3231 – Analog Devices](https://www.analog.com/en/products/ds3231.html)
 - [Dragino LA66 LoRaWAN Shield](https://wiki.dragino.com/docs/LoRaWAN-End-Node/lora-modules-accessories/la66-lorawan-shield/)
 - [Dragino LPS8N](https://www.dragino.com/products/lora-lorawan-gateway/item/200-lps8n.html)
+
+
+## 6. Presupuesto del sistema
+
+### 6.1. Nodo de monitoreo
+
+| Componente | Cantidad | Precio unitario (USD) | Total (USD) |
+|---|---:|---:|---:|
+| Arduino Mega 2560 | 1 | 18,85 | 18,85 |
+| Sensirion SEN66 | 1 | 82,38 | 82,38 |
+| Cable GHR-06V-S | 2 | 3,58 | 7,16 |
+| Dragino LA66 Shield | 1 | 26,64 | 26,64 |
+| Antena LoRa GWS | 1 | 3,61 | 3,61 |
+| RTC DS3231 | 1 | 2,33 | 2,33 |
+| Lector microSD | 1 | 2,33 | 2,33 |
+| Tarjeta microSD de 8 GB | 1 | 13,07 | 13,07 |
+| LCD 20×4 | 1 | 30,00 | 30,00 |
+| Interruptor general | 1 | 0,29 | 0,29 |
+| Batería Li-ion 18650 (3,7 V) | 2 | 2,90 | 5,80 |
+| Protector para baterías BMS 2S | 1 | 1,74 | 1,74 |
+| Regulador de 5 V | 1 | 1,45 | 1,45 |
+| Regulador de 3,3 V | 1 | 1,45 | 1,45 |
+| Cable de conexión | 2 m | 0,29/m | 0,58 |
+| Placa de circuito impreso | 1 | 0,87 | 0,87 |
+| Carcasa del nodo | 1 | 4,36 | 4,36 |
+| **Costo total del nodo** | | | **202,91** |
+
+### 6.2. Infraestructura de comunicación
+
+| Componente | Cantidad | Precio unitario (USD) | Total (USD) |
+|---|---:|---:|---:|
+| Gateway Dragino LPS8N | 1 | 163,20 | 163,20 |
+| **Total** | | | **163,20** |
+
+### 6.3. Presupuesto total
+
+| Concepto | Costo (USD) |
+|---|---:|
+| Nodo de monitoreo | 202,91 |
+| Infraestructura de comunicación | 163,20 |
+| **Costo total del sistema** | **366,11** |
+
+Los precios en soles se convirtieron a dólares utilizando el tipo de cambio venta de la SBS del 19 de noviembre de 2026 (S/ 3,442 por USD 1).
+
+El presupuesto comprende los componentes y materiales utilizados en la implementación del sistema. No incluye mano de obra, mantenimiento ni costos operativos.
+
+El costo del gateway se presenta por separado, debido a que puede gestionar la comunicación de múltiples nodos LoRaWAN.
