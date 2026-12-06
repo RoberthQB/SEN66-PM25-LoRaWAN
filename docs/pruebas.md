@@ -4,6 +4,8 @@
 
 La evaluación del sistema se organizó en cinco puntos de monitoreo de Arequipa, distribuidos en tres etapas: funcionamiento y almacenamiento, comparación de mediciones y comunicación LoRaWAN.
 
+Durante las pruebas en P3 y P4, el Arduino Mega 2560 recibió alimentación mediante el puerto USB de una computadora portátil entre las 06:00 y las 18:00 horas. Durante las 12 horas restantes se utilizó el sistema de alimentación por baterías del nodo.
+
 ## 2. Puntos de evaluación
 
 | Punto | Ubicación | Etapa |
