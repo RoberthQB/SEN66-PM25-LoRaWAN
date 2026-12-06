@@ -31,8 +31,8 @@ Las fotografías corresponden a las cinco ubicaciones consideradas para la evalu
 |---|---|---|---|
 | P1 | Óvalo Mariscal Castilla | Verificación del funcionamiento y almacenamiento del nodo. | [Ver imagen](Punto%201_%20%C3%93valo%20Mariscal%20Castilla.png) |
 | P2 | Avenida Independencia | Verificación del funcionamiento y almacenamiento del nodo. | [Ver imagen](Punto%202_%20Av.%20Independencia%20en%20Arequipa.png) |
-| P3 | Fundo Maldonado, Socabaya | Comparación de las mediciones del SEN66 con los registros TISCH. | [Ver imagen](Punto%203_%20Fundo%20Maldonado%20Socabaya.jpeg) |
-| P4 | Fundo Santa Martha, Socabaya | Comparación de las mediciones del SEN66 con los registros TISCH. | [Ver imagen](Punto%204_%20Fundo%20Santa%20Martha%20Socabaya.png) |
+| P3 | Fundo Maldonado, Socabaya | Comparación de las mediciones del SEN66 con el método gravimétrico. | [Ver imagen](Punto%203_%20Fundo%20Maldonado%20Socabaya.jpeg) |
+| P4 | Fundo Santa Marta, Socabaya | Comparación de las mediciones del SEN66 con el método gravimétrico. | [Ver imagen](Punto%204_%20Fundo%20Santa%20Martha%20Socabaya.png) |
 | P5 | Avenida Ejército | Evaluación de la comunicación LoRaWAN y recepción de mensajes en TTN. | [Ver imagen](Punto%205_%20Av.%20Ej%C3%A9rcito%20en%20Arequipa.png) |
 
 Los puntos P1 y P2 corresponden a la evaluación del funcionamiento del nodo; P3 y P4, a la comparación de mediciones; y P5, a la evaluación de la comunicación inalámbrica.
@@ -71,9 +71,11 @@ Las fotografías de los puntos P1 y P2 muestran la ubicación e instalación del
 
 ### 6.2. Comparación de mediciones (P3 y P4)
 
-Las imágenes correspondientes a Fundo Maldonado y Fundo Santa Martha documentan los entornos seleccionados para la comparación de los registros del SEN66 con los datos del instrumento TISCH.
+Las imágenes correspondientes al Fundo Maldonado y al Fundo Santa Marta documentan los entornos seleccionados para la comparación de las concentraciones de PM2.5 del SEN66 con las obtenidas mediante el método gravimétrico.
 
 Adicionalmente, se incluyen fotografías del muestreador TISCH para complementar la descripción del instrumento empleado.
+
+Los registros de control de calidad y los resultados de las mediciones gravimétricas se encuentran disponibles en [P3_P4_Comparacion](../datos_ejemplo/P3_P4_Comparacion/).
 
 ### 6.3. Comunicación LoRaWAN (P5)
 
