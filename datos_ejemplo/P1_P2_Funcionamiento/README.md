@@ -42,3 +42,22 @@ Se calcularon los siguientes indicadores estadísticos para las concentraciones 
 La continuidad del almacenamiento se evaluó mediante la revisión de las marcas temporales, identificando posibles interrupciones o registros faltantes.
 
 Los resultados de estas pruebas corresponden a la evaluación del funcionamiento y almacenamiento del nodo SEN66.
+
+## 5. Verificación de los registros
+
+| Parámetro | P1 | P2 |
+|---|---:|---:|
+| Duración (h) | 8 | 8 |
+| Intervalo de los registros (s) | 10 | 10 |
+| Registros esperados | 2880 | 2880 |
+| Registros disponibles | 2880 | 2880 |
+| Registros duplicados | 0 | 0 |
+| Registros faltantes | 0 | 0 |
+| Completitud (%) | 100 | 100 |
+
+Los archivos contienen marcas temporales desde
+las 08:00:00 hasta las 15:59:50 horas.
+
+La completitud corresponde a los registros procesados
+de diez segundos y no a la totalidad de las lecturas
+individuales programadas cada segundo.
