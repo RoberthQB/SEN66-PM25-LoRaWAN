@@ -26,6 +26,21 @@ Asimismo, incorpora una pantalla LCD de 20×4 para la visualización local y un 
 | Módulo microSD | Almacenamiento local de mediciones. |
 | LCD 20×4 | Visualización de las variables medidas. |
 | Sistema de alimentación | Suministro de energía a los componentes. |
+| Carcasa del nodo | Alojamiento de los componentes del prototipo. |
+
+### 2.1. Costo del sistema
+
+| Concepto | Costo (USD) |
+|---|---:|
+| Nodo de monitoreo SEN66 | 202,91 |
+| Gateway Dragino LPS8N | 163,20 |
+| **Costo total del sistema** | **366,11** |
+
+El costo del nodo comprende los componentes electrónicos,
+el sistema de alimentación y la carcasa del prototipo.
+
+El presupuesto detallado se encuentra disponible en
+[Componentes y presupuesto del sistema](docs/componentes.md#6-presupuesto-del-sistema).
 
 ## 3. Funcionamiento del sistema
 
