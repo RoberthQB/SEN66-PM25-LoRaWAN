@@ -56,6 +56,22 @@ Los indicadores utilizados fueron:
 - Raíz del error cuadrático medio (RMSE).
 - Error relativo absoluto.
 
+Los archivos contienen 1440 registros por punto,
+con intervalos consecutivos de un minuto, desde
+las 00:00 hasta las 23:59 horas.
+
+Las concentraciones promedio de 24 horas se calcularon
+mediante la media aritmética de los registros por minuto,
+considerando igual ponderación para cada registro.
+
+| Parámetro | P3 | P4 |
+|---|---:|---:|
+| Registros esperados | 1440 | 1440 |
+| Registros disponibles | 1440 | 1440 |
+| Registros duplicados | 0 | 0 |
+| Registros faltantes | 0 | 0 |
+| Completitud (%) | 100 | 100 |
+
 ## 6. Resultados de la comparación
 
 | Parámetro | P3 | P4 |
