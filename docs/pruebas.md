@@ -33,6 +33,10 @@ Los archivos procesados presentaron una completitud del 100 %. Este resultado co
 
 La comparación de las concentraciones de PM2.5 se realizó durante periodos de 24 horas en el Fundo Maldonado y el Fundo Santa Marta.
 
+El nodo SEN66 se instaló sobre el gabinete del instrumento gravimétrico mediante cinta adhesiva de doble cara, a una altura aproximada de 1 m respecto al suelo. La separación entre las entradas de aire de ambos instrumentos se estimó entre 0,6 y 0,7 m.
+
+La disposición de los instrumentos se presenta en el [registro fotográfico de la instalación](../imagenes/Instalacion_SEN66_Gravimetrico.jpeg).
+
 Para cada punto se analizaron 1440 registros del SEN66, correspondientes a intervalos de un minuto, y una concentración gravimétrica de 24 horas.
 
 | Punto | SEN66 (µg/m³) | Gravimétrico (µg/m³) | Error relativo (%) |
