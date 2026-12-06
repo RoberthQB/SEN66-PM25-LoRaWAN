@@ -11,7 +11,7 @@ Los datos están organizados según las tres etapas de evaluación consideradas 
 | Carpeta | Puntos de monitoreo | Descripción |
 |---|---|---|
 | `P1_P2_Funcionamiento/` | P1 y P2 | Registros de PM2.5 utilizados para evaluar el funcionamiento del nodo y la continuidad de los datos disponibles. |
-| `P3_P4_Comparacion/` | P3 y P4 | Registros del SEN66 y archivos TISCH utilizados para comparar las concentraciones de PM2.5. |
+| `P3_P4_Comparacion/` | P3 y P4 | Registros del SEN66, documentación gravimétrica y cálculo de los indicadores de comparación. |
 | `P5_Comunicacion_LoRaWAN/` | P5 | Registros disponibles de TTN y cálculo preliminar de la tasa de entrega de paquetes (PDR). |
 
 ## 3. Puntos de monitoreo
@@ -20,8 +20,8 @@ Los datos están organizados según las tres etapas de evaluación consideradas 
 |---|---|---|
 | P1 | Óvalo Mariscal Castilla, Arequipa | Evaluación del funcionamiento y almacenamiento del nodo. |
 | P2 | Avenida Independencia, Arequipa | Evaluación del funcionamiento y almacenamiento del nodo. |
-| P3 | Fundo Maldonado, Socabaya | Comparación de los registros del SEN66 con los datos TISCH. |
-| P4 | Fundo Santa Martha, Socabaya | Comparación de los registros del SEN66 con los datos TISCH. |
+| P3 | Fundo Maldonado, Socabaya | Comparación del SEN66 con el método gravimétrico. |
+| P4 | Fundo Santa Marta, Socabaya | Comparación del SEN66 con el método gravimétrico. |
 | P5 | Avenida Ejército, Arequipa | Evaluación de la comunicación LoRaWAN y recepción de mensajes en TTN. |
 
 ## 4. Características de los registros
@@ -36,19 +36,20 @@ Se calcularon estadísticas descriptivas de las concentraciones de PM2.5 y se re
 
 ### P3 y P4: Comparación de mediciones
 
-Se analizaron periodos de 14 horas, entre las 06:00 y las 20:00 horas.
+Se analizaron periodos de 24 horas en cada punto, correspondientes al 1 de diciembre de 2026 en P3 y al 30 de noviembre de 2026 en P4.
 
-Para cada punto se consideraron 840 mediciones del SEN66, registradas a intervalos de un minuto, y 84 valores de PM2.5 de los archivos TISCH, correspondientes a intervalos de 10 minutos.
-
-Los registros del SEN66 se agruparon en promedios de 10 minutos para realizar comparaciones temporales equivalentes.
+Para cada punto se consideraron 1440 registros del SEN66, obtenidos a intervalos de un minuto, y una concentración gravimétrica de 24 horas.
 
 Los indicadores utilizados fueron:
 
+- Disponibilidad de datos (D).
 - MBE: sesgo medio.
 - MAE: error absoluto medio.
 - RMSE: raíz del error cuadrático medio.
+- Error relativo absoluto.
 
-La comparación corresponde a los valores disponibles en los archivos. La validación mediante el método gravimétrico requiere disponer también de las mediciones de masa de los filtros y del volumen de aire muestreado.
+Asimismo, se analizaron los valores de temperatura y humedad relativa para caracterizar las condiciones ambientales durante el monitoreo.
+
 
 ### P5: Comunicación LoRaWAN
 
@@ -64,7 +65,7 @@ Los archivos se utilizaron para:
 
 - Analizar las concentraciones promedio, mínimas, máximas y desviaciones estándar de PM2.5.
 - Revisar la continuidad de los registros de monitoreo.
-- Comparar las concentraciones registradas por el SEN66 y TISCH.
+- Comparar las concentraciones promedio de 24 horas del SEN66 con las obtenidas mediante el método gravimétrico.
 - Calcular los indicadores MBE, MAE y RMSE.
 - Analizar los intervalos de recepción de los mensajes LoRaWAN.
 - Documentar el procedimiento de cálculo del PDR.
