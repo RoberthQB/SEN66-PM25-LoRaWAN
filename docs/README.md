@@ -10,7 +10,7 @@ Los documentos describen los componentes utilizados, las conexiones, la estructu
 
 | Documento | Descripción |
 |---|---|
-| [Componentes](componentes.md) | Características y funciones de los elementos del sistema. |
+| [Componentes](componentes.md) | Características, funciones y presupuesto del sistema de monitoreo. |
 | [Conexiones](conexiones.md) | Interfaces y conexiones entre el Arduino Mega 2560 y los módulos. |
 | [Formato de datos](formato-datos.md) | Estructura de los archivos CSV y del paquete LoRaWAN. |
 | [Funcionamiento](funcionamiento.md) | Secuencia de adquisición, procesamiento, almacenamiento y transmisión. |
