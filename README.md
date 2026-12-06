@@ -54,8 +54,8 @@ La evaluación experimental comprendió cinco puntos de monitoreo ubicados en Ar
 |---|---|---|---|
 | 1 | P1: Óvalo Mariscal Castilla | 8 h | Funcionamiento y almacenamiento. |
 | 1 | P2: Av. Independencia | 8 h | Funcionamiento y almacenamiento. |
-| 2 | P3: Fundo Maldonado, Socabaya | 14 h | Comparación con registros procesados TISCH. |
-| 2 | P4: Fundo Santa Martha, Socabaya | 14 h | Comparación con registros procesados TISCH. |
+| 2 | P3: Fundo Maldonado, Socabaya | 24 h | Comparación con el método gravimétrico. |
+| 2 | P4: Fundo Santa Marta, Socabaya | 24 h | Comparación con el método gravimétrico. |
 | 3 | P5: Av. Ejército | 9 h | Comunicación LoRaWAN y recepción en TTN. |
 
 ### 4.1. Funcionamiento y almacenamiento
@@ -64,16 +64,27 @@ En los puntos P1 y P2 se analizaron 2880 registros procesados por punto, corresp
 
 Las concentraciones promedio de PM2.5 fueron de 37,90 µg/m³ en P1 y 40,02 µg/m³ en P2. Los archivos procesados presentaron una completitud del 100 % durante los periodos analizados.
 
-### 4.2. Comparación con registros TISCH
+### 4.2. Comparación con el método gravimétrico
 
-En los puntos P3 y P4 se compararon las concentraciones registradas por el SEN66 con los valores procesados disponibles del equipo TISCH, considerando intervalos equivalentes de 10 minutos.
+En los puntos P3 y P4 se compararon las concentraciones promedio de 24 horas registradas por el SEN66 con las concentraciones obtenidas mediante el método gravimétrico.
 
-| Punto | SEN66 (µg/m³) | TISCH (µg/m³) | MBE (µg/m³) | MAE (µg/m³) | RMSE (µg/m³) |
-|---|---:|---:|---:|---:|---:|
-| P3 | 30,79 | 33,38 | -2,59 | 2,98 | 3,57 |
-| P4 | 28,37 | 30,96 | -2,58 | 2,97 | 3,56 |
+| Punto | SEN66 (µg/m³) | Gravimétrico (µg/m³) | Diferencia (µg/m³) | Error relativo (%) |
+|---|---:|---:|---:|---:|
+| P3 | 30,38 | 33,36 | -2,98 | 8,94 |
+| P4 | 28,09 | 30,94 | -2,85 | 9,20 |
 
-La evaluación se realizó mediante una comparación descriptiva de los registros procesados disponibles.
+Considerando los dos pares de concentraciones diarias, se obtuvieron los siguientes indicadores:
+
+| Indicador | Resultado (µg/m³) |
+|---|---:|
+| MBE | -2,91 |
+| MAE | 2,91 |
+| RMSE | 2,92 |
+
+La disponibilidad de los registros por minuto del SEN66 fue del 100 % en ambos puntos.
+
+Los registros experimentales y los archivos de cálculo se encuentran disponibles en [P3_P4_Comparacion](datos_ejemplo/P3_P4_Comparacion/).
+
 
 ### 4.3. Comunicación LoRaWAN
 
@@ -123,9 +134,9 @@ Los paquetes LoRaWAN contienen 7 bytes destinados a representar PM2.5, temperatu
 
 El sistema permite adquirir, procesar y almacenar mediciones de PM2.5, temperatura y humedad relativa, así como transmitir información mediante LoRaWAN.
 
-La evaluación experimental se desarrolló durante periodos inferiores a 24 horas, por lo que los resultados no permiten determinar el cumplimiento de los Estándares de Calidad Ambiental (ECA) para Aire del Perú correspondientes a ese periodo de promedio.
+La evaluación experimental comprendió periodos de 8 horas en P1 y P2, 24 horas en P3 y P4, y 9 horas en P5.
 
-La comparación con el equipo TISCH se realizó utilizando registros procesados disponibles, debido a las limitaciones presupuestarias para contratar el servicio completo de medición gravimétrica. Por ello, los resultados no constituyen una validación gravimétrica independiente del sensor SEN66.
+La comparación gravimétrica se realizó durante una jornada de 24 horas en cada punto, utilizando los registros de control de calidad del laboratorio. Los resultados permiten cuantificar las diferencias entre ambos métodos, pero no establecer una calibración del SEN66. La incertidumbre y la trazabilidad metrológica de las concentraciones gravimétricas requieren confirmación documental.
 
 El cálculo del PDR se considera preliminar debido a que requiere confirmar el número de paquetes efectivamente transmitidos y su correspondencia con los registros recibidos en TTN.
 
