@@ -121,9 +121,9 @@ En este proyecto, el gateway permite comunicar el nodo sensor con The Things Net
 
 ### 3.8. Sistema de alimentación
 
-El sistema de alimentación comprende las baterías, el circuito de protección, los reguladores de voltaje y el interruptor general.
+El sistema de alimentación comprende dos baterías de ion-litio tipo 18650 de 3,7 V nominales, un módulo de protección BMS 2S HX-2S de 13 A nominales, un convertidor DC-DC MP1584EN, un convertidor DC-DC LM2596 y un interruptor general.
 
-El esquema de alimentación del prototipo representa dos baterías de ion-litio tipo 18650 de 3,7 V nominales cada una, un módulo de protección BMS 2S y conversores DC-DC para obtener las tensiones requeridas por los componentes.
+El esquema eléctrico considera tensiones nominales de 5 V y 3,3 V para los componentes del nodo.
 
 Las funciones principales son:
 
@@ -172,9 +172,9 @@ El funcionamiento general del sistema se desarrolla mediante la siguiente secuen
 | LCD 20×4 | 1 | 30,00 | 30,00 |
 | Interruptor general | 1 | 0,29 | 0,29 |
 | Batería Li-ion 18650 (3,7 V) | 2 | 2,90 | 5,80 |
-| Protector para baterías BMS 2S | 1 | 1,74 | 1,74 |
-| Regulador de 5 V | 1 | 1,45 | 1,45 |
-| Regulador de 3,3 V | 1 | 1,45 | 1,45 |
+| BMS 2S HX-2S (13 A) | 1 | 1,74 | 1,74 |
+| MP1584EN (5 V) | 1 | 1,45 | 1,45 |
+| LM2596 (3,3 V) | 1 | 1,45 | 1,45 |
 | Cable de conexión | 2 m | 0,29/m | 0,58 |
 | Placa de circuito impreso | 1 | 0,87 | 0,87 |
 | Carcasa del nodo | 1 | 4,36 | 4,36 |
