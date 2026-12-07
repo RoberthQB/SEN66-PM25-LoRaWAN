@@ -11,13 +11,15 @@ Esta carpeta contiene los diagramas técnicos del sistema de bajo costo desarrol
 
 La arquitectura presenta los componentes principales del sistema: sensor SEN66, Arduino Mega 2560, reloj DS3231, tarjeta microSD, pantalla LCD 20×4 y módulo Dragino LA66. También muestra la alimentación eléctrica del prototipo y la transmisión de datos mediante LoRaWAN hacia el gateway LPS8N y The Things Network (TTN).
 
-## 2. Diagrama de conexiones
+## 2. Esquema eléctrico del sistema
 
-![Diagrama de conexiones](Conexion%20componentes.jpeg)
+![Esquema eléctrico del nodo](Esquema_Electrico_SEN66_LoRaWAN.jpg)
 
-**Figura 2. Diagrama esquemático de conexiones del prototipo.**
+**Figura 2. Esquema eléctrico del nodo de monitoreo de PM2.5.**
 
-El diagrama muestra las conexiones eléctricas y de comunicación entre los componentes del sistema. El SEN66, el DS3231 y la pantalla LCD utilizan comunicación I2C; la tarjeta microSD emplea SPI y el módulo Dragino LA66 se comunica mediante UART. También se representan los elementos de alimentación, protección y regulación de voltaje.
+El esquema representa el sistema de alimentación y las interfaces de comunicación entre el Arduino Mega 2560, el sensor SEN66, el RTC DS3231, la pantalla LCD, el módulo microSD y el Dragino LA66 LoRaWAN Shield.
+
+La configuración de comunicación corresponde a la implementada en el firmware publicado. La verificación física del sistema de alimentación se encuentra pendiente.
 
 ## 3. Diagrama de flujo del programa
 
