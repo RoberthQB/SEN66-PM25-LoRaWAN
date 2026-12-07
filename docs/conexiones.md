@@ -34,6 +34,9 @@ Antes de energizar el sistema se deben comprobar las conexiones, las tensiones a
 
 La configuración de alimentación debe corresponder al diseño eléctrico implementado y a las especificaciones de los componentes.
 
-## 5. Diagrama del sistema
+## 5. Esquema eléctrico del sistema
 
-El esquema gráfico de las conexiones está disponible en la carpeta [diagramas](../diagramas/).
+El esquema eléctrico actualizado del nodo SEN66
+se encuentra disponible en el siguiente archivo:
+
+[Esquema eléctrico SEN66-LoRaWAN](../diagramas/Esquema_Electrico_SEN66_LoRaWAN.jpg)
