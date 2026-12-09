@@ -1,65 +1,80 @@
+
 # Instalación y puesta en funcionamiento
 
 ## 1. Requisitos
 
-Para utilizar el código del sistema se requiere:
+El sistema se desarrolló utilizando Arduino Mega 2560, Arduino IDE y el sensor Sensirion SEN66.
 
-- Arduino Mega 2560.
-- Arduino IDE.
-- Sensor Sensirion SEN66.
-- RTC DS3231.
-- Módulo y tarjeta microSD.
-- Pantalla LCD I2C de 20×4.
-- Dragino LA66 LoRaWAN Shield.
-- Sistema de alimentación compatible con los componentes.
-
-Para transmitir datos también se requiere una configuración LoRaWAN compatible y acceso a una red que permita recibir los mensajes.
+La documentación de los componentes se encuentra en [componentes.md](componentes.md).
 
 ## 2. Bibliotecas de Arduino
 
-El programa utiliza las bibliotecas:
+El firmware utiliza las siguientes bibliotecas:
 
-- `Wire.h`
-- `SPI.h`
-- `SD.h`
-- `SoftwareSerial.h`
-- `SensirionI2cSen66.h`
-- `LiquidCrystal_I2C.h`
-- `RTClib.h`
+- Wire.h
+- SPI.h
+- SD.h
+- SoftwareSerial.h
+- SensirionI2cSen66.h
+- LiquidCrystal_I2C.h
+- RTClib.h
 
-Las bibliotecas externas deben instalarse en el entorno Arduino antes de compilar el programa.
+Las versiones de las bibliotecas utilizadas deben documentarse durante las pruebas de compilación.
 
-## 3. Preparación del programa
+## 3. Firmware
 
-1. Abrir Arduino IDE.
-2. Seleccionar la placa **Arduino Mega 2560**.
-3. Abrir el programa `Monitoreo_SEN66_LA66_PDR.ino`, disponible en la carpeta [codigo](../codigo/).
-4. Seleccionar el puerto correspondiente al Arduino.
-5. Compilar el programa y comprobar que no aparezcan errores.
-6. Cargar el programa en la placa.
+El programa disponible es [Monitoreo_SEN66_LA66_9H.ino](../codigo/Monitoreo_SEN66_LA66_9H.ino).
 
-## 4. Verificación inicial
+La placa seleccionada para la compilación es Arduino Mega 2560.
 
-Después de cargar el programa, abrir el Monitor Serie a **115200 baudios**.
+## 4. Configuración temporal
 
-Revisar los mensajes de inicialización del RTC, la microSD y el sensor SEN66.
+| Parámetro | Valor |
+|---|---|
+| Duración | 540 min |
+| Inicio programado | 07:30 |
+| Finalización programada | 16:30 |
+| Adquisición | 1 s |
+| Promedio local | 1 min |
+| Ventana LoRaWAN | 10 min |
 
-Comprobar que se muestran lecturas de PM2.5, temperatura y humedad relativa.
+El programa comprueba el estado del reloj DS3231 y registra las incidencias temporales detectadas.
 
-Verificar que la pantalla LCD presenta los datos y que la tarjeta microSD contiene los archivos generados.
+## 5. Comunicación LoRaWAN
 
-## 5. Verificación de la comunicación
+La documentación de los parámetros de comunicación y la estructura de los paquetes se encuentra en [lorawan.md](lorawan.md).
 
-Comprobar que el módulo LA66 dispone de una configuración LoRaWAN compatible con la red utilizada.
+El decoder correspondiente al firmware disponible es [Decoder_TTN.js](../codigo/Decoder_TTN.js).
 
-Los mensajes transmitidos pueden consultarse en la plataforma The Things Network (TTN), mediante la aplicación y el dispositivo registrados para la prueba.
+## 6. Procesamiento de P5
 
-La recepción de mensajes debe comprobarse directamente en TTN y no solamente mediante los mensajes del Monitor Serie.
+El programa [Procesar_P5.py](../codigo/Procesar_P5.py) permite procesar los cuatro archivos CSV utilizados en el análisis de la comunicación LoRaWAN.
 
-## 6. Consideraciones
+Para su ejecución se requiere Python 3.
 
-Antes de iniciar el monitoreo es necesario comprobar la fecha y hora del reloj DS3231.
+El programa utiliza bibliotecas estándar de Python y no requiere instalar paquetes externos.
 
-Si el reloj informa una pérdida de alimentación, el programa puede ajustarlo con la fecha y hora de compilación. Por ello, se debe verificar su configuración antes de utilizar los registros en el análisis.
+Los cuatro archivos de entrada pueden colocarse junto al script para ejecutar:
 
-Las conexiones y la alimentación del sistema deben corresponder al esquema eléctrico documentado y a las especificaciones de los módulos.
+    python Procesar_P5.py
+
+También pueden indicarse mediante los argumentos --seg, --min, --tx y --rx.
+
+Los resultados se almacenan en la carpeta resultados_P5.
+
+## 7. Archivos generados
+
+- VALIDACION.csv
+- CONCILIACION.csv
+- PDR.csv
+- ESTADISTICAS.csv
+- TTN_DECODIFICADO.csv
+- FUENTES.csv
+
+## 8. Consideraciones
+
+El firmware disponible corresponde a una reconstrucción del programa.
+
+Las pruebas físicas deben realizarse bajo supervisión técnica, previa verificación del montaje y de las especificaciones de los componentes.
+
+La reproducción de los cálculos mediante Python puede realizarse independientemente del funcionamiento del nodo físico.
