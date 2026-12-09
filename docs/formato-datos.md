@@ -1,64 +1,183 @@
+
 # Formato y estructura de los datos
 
 ## 1. Descripción
 
-El programa Arduino registra las mediciones del SEN66 en una tarjeta microSD mediante archivos CSV. También prepara los promedios de 10 minutos para transmitirlos mediante LoRaWAN.
+El sistema utiliza archivos CSV para almacenar las mediciones del SEN66 y los eventos asociados a la comunicación LoRaWAN.
 
-## 2. Archivos de la microSD
+La estructura de los archivos depende de la versión del firmware y del procedimiento de procesamiento utilizado.
 
-### PM25SEG.CSV
+## 2. Archivos generados por el firmware disponible
 
-Contiene las lecturas individuales del SEN66, con un intervalo programado de aproximadamente un segundo.
+### 2.1. PM25SEG.CSV
 
-**Columnas:**
+Contiene los registros individuales correspondientes a los segundos programados.
 
-`Fecha,Hora,PM2.5_ug_m3,Temperatura_C,Humedad_pct,Valida`
+| Campo | Descripción |
+|---|---|
+| Fecha | Fecha del registro. |
+| Hora | Hora del registro. |
+| PM2.5_ug_m3 | Concentración de PM2.5 en µg/m³. |
+| Temperatura_C | Temperatura en °C. |
+| Humedad_pct | Humedad relativa en %. |
+| Valida | Indicador de validez de la medición. |
+| Estado | Estado de la lectura. |
 
-El campo `Valida` indica si la lectura fue aceptada por el programa. Las lecturas inválidas se registran con el indicador `0` y los valores correspondientes se identifican mediante `NA`.
+El indicador Valida toma el valor 1 cuando la lectura es válida y 0 cuando es inválida u omitida.
 
-### PM25MIN.CSV
+Los valores no disponibles se representan mediante NA.
 
-Contiene los promedios calculados al finalizar cada minuto del reloj DS3231.
+### 2.2. PM25MIN.CSV
 
-**Columnas:**
+Contiene los promedios de las mediciones válidas correspondientes a cada minuto.
 
-`Fecha,Minuto,PM2.5_prom_ug_m3,Temperatura_prom_C,Humedad_prom_pct,N_validas`
+| Campo | Descripción |
+|---|---|
+| Fecha | Fecha del registro. |
+| Minuto | Hora de inicio del minuto. |
+| PM2.5_prom_ug_m3 | Concentración promedio de PM2.5. |
+| Temperatura_prom_C | Temperatura promedio. |
+| Humedad_prom_pct | Humedad relativa promedio. |
+| N_validas | Número de muestras válidas. |
 
-El campo `N_validas` representa la cantidad de lecturas aceptadas durante el minuto correspondiente.
+### 2.3. LORA_TX.CSV
 
-### PDR.CSV
+Contiene los eventos relacionados con la preparación, solicitud y transmisión de los paquetes.
 
-Contiene el resultado de las consultas de confirmación realizadas al LA66 después de los comandos de transmisión aceptados.
+| Campo | Descripción |
+|---|---|
+| Fecha_evento | Fecha del evento. |
+| Hora_evento | Hora del evento. |
+| ID_Paquete | Identificador de la ventana. |
+| N_Muestras_Validas | Número total de muestras válidas. |
+| N_Minutos_Validos | Número de minutos con muestras válidas. |
+| Payload_HEX | Carga útil en formato hexadecimal. |
+| Aceptado | Estado de aceptación de la solicitud. |
+| TX_Done | Estado de transmisión registrado. |
+| ACK | Estado de confirmación registrado, cuando corresponde. |
+| Evento | Tipo de evento. |
+| Detalle | Información complementaria. |
+| PM2.5_prom_ug_m3 | PM2.5 promedio. |
+| Temperatura_prom_C | Temperatura promedio. |
+| Humedad_prom_pct | Humedad relativa promedio. |
 
-**Columnas:**
+Los estados no determinados se representan mediante NA.
 
-`Fecha,Hora,N_Transmitidos_periodo,N_ACK_periodo,PDR_ventana_pct,Transmitidos_acumulados_desde_encendido,ACK_acumulados_desde_encendido,PDR_acumulado_pct,Estado`
+Un mismo identificador puede presentar varios eventos dentro del archivo.
 
-En esta versión del programa, los porcentajes almacenados en `PDR.CSV` se calculan a partir de confirmaciones ACK y comandos de envío aceptados. No representan necesariamente el porcentaje de paquetes únicos recibidos en TTN.
+### 2.4. UART.CSV
 
-## 3. Formato del paquete LoRaWAN
+Contiene los comandos enviados y las respuestas recibidas mediante la interfaz UART del módulo LA66.
 
-El programa prepara un paquete de siete bytes:
+| Campo | Descripción |
+|---|---|
+| Fecha | Fecha del evento. |
+| Hora | Hora del evento. |
+| Millis | Tiempo transcurrido desde el inicio del programa. |
+| ID_Paquete | Identificador del paquete asociado. |
+| Direccion | Dirección o tipo de registro UART. |
+| Linea | Contenido de la comunicación. |
+
+### 2.5. RUN.CSV
+
+Contiene los eventos generales de ejecución del programa.
+
+| Campo | Descripción |
+|---|---|
+| Fecha | Fecha del evento. |
+| Hora | Hora del evento. |
+| Inicio_RTC | Inicio programado. |
+| Fin_RTC | Finalización programada. |
+| Evento | Tipo de evento. |
+| Detalle | Información complementaria. |
+
+## 3. Estructura del payload LoRaWAN
+
+Los paquetes contienen 11 bytes y utilizan el puerto LoRaWAN 2.
 
 | Bytes | Variable | Codificación |
 |---|---|---|
-| 1–2 | PM2.5 | Entero de 16 bits sin signo, multiplicado por 10 |
-| 3–4 | Temperatura | Entero de 16 bits con signo, multiplicado por 10 |
-| 5–6 | Humedad relativa | Entero de 16 bits sin signo, multiplicado por 10 |
-| 7 | Minutos válidos | Número de minutos con lecturas válidas dentro de la ventana de 10 minutos |
+| 1–2 | PM2.5 | Entero de 16 bits sin signo. Valor × 10. |
+| 3–4 | Temperatura | Entero de 16 bits con signo. Valor × 10. |
+| 5–6 | Humedad relativa | Entero de 16 bits sin signo. Valor × 10. |
+| 7 | Minutos válidos | Entero de 8 bits, de 1 a 10. |
+| 8–11 | ID del paquete | Entero de 32 bits sin signo. |
 
-Los campos de 16 bits se codifican con el byte más significativo primero.
+Los campos de varios bytes utilizan el orden big endian.
 
-El puerto LoRaWAN utilizado es el **2**.
+El identificador representa el cierre de la ventana según el reloj RTC configurado en hora local.
 
-## 4. Procesamiento de datos
+Este identificador no debe interpretarse directamente como una marca temporal UTC.
 
-El promedio de cada minuto se calcula a partir de las lecturas válidas disponibles.
+## 4. Decodificación en TTN
 
-Para las ventanas de diez minutos, el programa acumula las lecturas válidas y calcula un promedio considerando el total de muestras aceptadas.
+El programa [Decoder_TTN.js](../codigo/Decoder_TTN.js) verifica la longitud del paquete, el puerto LoRaWAN, el número de minutos válidos y los rangos de codificación.
 
-En esta versión del código, los promedios de diez minutos se preparan para su transmisión, pero no se almacenan en un archivo `PM25_10M.CSV`.
+Los campos obtenidos son:
 
-## 5. Archivos del estudio
+| Campo | Unidad |
+|---|---|
+| pm25_promedio | µg/m³ |
+| temperatura_promedio | °C |
+| humedad_promedio | % |
+| minutos_validos | min |
+| id_paquete | — |
 
-Los registros utilizados en los análisis de P1–P5 se encuentran organizados en la carpeta [datos_ejemplo](../datos_ejemplo/). Los archivos procesados deben distinguirse de los archivos originales generados por el nodo.
+## 5. Archivos utilizados en P5
+
+Los archivos CSV disponibles para el análisis de P5 presentan la siguiente estructura.
+
+### PM25SEG_AV_EJERCITO_18-11-2026.csv
+
+Fecha, Hora, PM2.5, Temperatura, Humedad.
+
+### PM25MIN_AV_EJERCITO_18-11-2026.csv
+
+Fecha, Hora, PM2.5, Temperatura, Humedad.
+
+### LORA_TX_AV_EJERCITO_18-11-2026.csv
+
+Fecha, Hora, ID paquete, PM2.5 promedio, FPort, Bytes, Aceptado, TX Done, ACK, Estado.
+
+### TTN_UPLINKS_AV_EJERCITO_18-11-2026.csv
+
+Fecha, Hora, Device_ID, f_cnt, f_port, frm_payload_base64, payload_hex_verificacion, gateway_id, rssi_dbm, snr_db, frecuencia_mhz, data_rate, resultado.
+
+## 6. Variables de comunicación
+
+| Variable | Descripción |
+|---|---|
+| ID paquete | Identificador utilizado para conciliar TX y RX. |
+| f_cnt | Contador de tramas ascendentes. |
+| f_port | Puerto de aplicación LoRaWAN. |
+| frm_payload_base64 | Carga útil codificada en Base64. |
+| payload_hex_verificacion | Representación hexadecimal del paquete. |
+| gateway_id | Identificador de la puerta de enlace. |
+| rssi_dbm | Indicador de intensidad de señal recibida. |
+| snr_db | Relación señal a ruido. |
+| frecuencia_mhz | Frecuencia registrada en MHz. |
+| data_rate | Configuración de velocidad de datos. |
+
+## 7. Procesamiento de los registros
+
+El programa [Procesar_P5.py](../codigo/Procesar_P5.py) genera los siguientes archivos:
+
+| Archivo | Descripción |
+|---|---|
+| VALIDACION.csv | Verificación de promedios por minuto. |
+| CONCILIACION.csv | Comparación de registros TX y RX por ventana. |
+| PDR.csv | Indicadores de comunicación según los CSV. |
+| ESTADISTICAS.csv | Estadísticas descriptivas. |
+| TTN_DECODIFICADO.csv | Variables obtenidas del payload. |
+| FUENTES.csv | Identificación y hash SHA-256 de los archivos utilizados. |
+
+Los resultados se encuentran en [resultados_P5](../datos_ejemplo/P5_Comunicacion_LoRaWAN/resultados_P5/).
+
+## 8. Trazabilidad
+
+Los archivos utilizados en el análisis de P5 no tienen la misma estructura que los archivos generados por el firmware reconstruido.
+
+Los registros de P5 no incluyen los campos individuales de validez de las mediciones ni los archivos UART.CSV y RUN.CSV.
+
+El procesamiento permite comprobar la consistencia de los registros disponibles, sin establecer por sí mismo su procedencia experimental.
+
