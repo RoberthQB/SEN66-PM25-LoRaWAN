@@ -1,6 +1,6 @@
 # Sistema de monitoreo de PM2.5 basado en el sensor SEN66
 
-**Proyecto:** Desarrollo y evaluación de un sistema de bajo costo para la medición de PM2.5 basado en el sensor SEN66.
+**Proyecto:** Desarrollo y evaluación de un sistema de bajo costo para el monitoreo de PM2.5 basado en el sensor SEN66 y comunicación LoRaWAN.
 
 **Autores:** Adailton Javier Aguilar Concha y Roberth Quispe Bustamante.
 
@@ -114,9 +114,23 @@ Los registros experimentales y los archivos de cálculo se encuentran disponible
 
 ### 4.3. Comunicación LoRaWAN
 
-En el punto P5 se evaluaron los mensajes recibidos mediante LoRaWAN en la plataforma TTN, durante un periodo de 9 horas.
+En el punto P5 se analizaron los registros correspondientes
+al 18 de noviembre de 2026, durante un periodo de 9 horas.
 
-Se identificaron 54 mensajes entre las 07:40 y las 16:30 horas, con intervalos consecutivos de 10 minutos. Considerando preliminarmente 55 transmisiones, se calculó un PDR estimado de 98,18 %.
+| Indicador | Resultado |
+|---|---:|
+| Ventanas programadas | 54 |
+| Transmisiones registradas | 51 |
+| Mensajes recibidos según CSV | 51 |
+| PDR según registros (%) | 100 |
+| Ventanas con recepción (%) | 94,44 |
+| RSSI promedio (dBm) | -55,82 |
+| SNR promedio (dB) | 9,90 |
+
+Los registros y archivos de cálculo se encuentran disponibles
+en [P5_Comunicacion_LoRaWAN](datos_ejemplo/P5_Comunicacion_LoRaWAN/).
+
+
 
 ## 5. Estructura del repositorio
 
@@ -129,32 +143,44 @@ Se identificaron 54 mensajes entre las 07:40 y las 16:30 horas, con intervalos c
 | [imagenes/](imagenes/) | Fotografías del prototipo y las pruebas. |
 | [videos/](videos/) | Material audiovisual de las pruebas del sistema. |
 
+
 ## 6. Código fuente
 
-El programa principal del sistema se encuentra disponible en:
-
-[Monitoreo_SEN66_LA66_PDR.ino](codigo/Monitoreo_SEN66_LA66_PDR.ino)
-
-La documentación para su configuración y funcionamiento se encuentra en:
-
-- [Instalación y configuración](docs/instalacion.md)
-- [Funcionamiento del sistema](docs/funcionamiento.md)
-- [Conexiones eléctricas](docs/conexiones.md)
-- [Comunicación LoRaWAN](docs/lorawan.md)
-- [Formato de datos](docs/formato-datos.md)
-- [Pruebas experimentales](docs/pruebas.md)
-
-## 7. Archivos de almacenamiento
-
-El programa genera los siguientes archivos CSV en la tarjeta microSD:
+El código fuente del sistema se encuentra disponible en la carpeta [codigo/](codigo/).
 
 | Archivo | Descripción |
 |---|---|
-| `PM25SEG.CSV` | Lecturas individuales con fecha, hora y estado de validez. |
-| `PM25MIN.CSV` | Promedios por minuto y cantidad de muestras válidas. |
-| `PDR.CSV` | Registro de envíos aceptados y confirmaciones ACK del módulo LA66. |
+| [Monitoreo_SEN66_LA66_9H.ino](codigo/Monitoreo_SEN66_LA66_9H.ino) | Adquisición, procesamiento, almacenamiento y transmisión de las mediciones del SEN66. |
+| [Decoder_TTN.js](codigo/Decoder_TTN.js) | Decodificación de los paquetes LoRaWAN de 11 bytes en The Things Network (TTN). |
+| [Procesar_P5.py](codigo/Procesar_P5.py) | Procesamiento de los registros CSV, conciliación de paquetes y cálculo de los indicadores de comunicación. |
 
-Los paquetes LoRaWAN contienen 7 bytes destinados a representar PM2.5, temperatura, humedad relativa y cantidad de minutos válidos de la ventana de medición.
+El firmware disponible corresponde a una reconstrucción del programa de adquisición, almacenamiento y transmisión, considerando la configuración temporal y la estructura de los datos utilizados en el análisis de P5.
+
+### 6.1. Documentación técnica
+
+- [Instalación y configuración](docs/instalacion.md).
+- [Componentes y presupuesto](docs/componentes.md).
+- [Funcionamiento del sistema](docs/funcionamiento.md).
+- [Conexiones eléctricas](docs/conexiones.md).
+- [Comunicación LoRaWAN](docs/lorawan.md).
+- [Formato de datos](docs/formato-datos.md).
+- [Pruebas experimentales](docs/pruebas.md).
+
+## 7. Archivos de almacenamiento
+
+| Archivo | Descripción |
+|---|---|
+| PM25SEG.CSV | Registros individuales de las mediciones. |
+| PM25MIN.CSV | Promedios por minuto. |
+| LORA_TX.CSV | Solicitudes y eventos de transmisión. |
+| UART.CSV | Registro de comunicación serial con el LA66. |
+| RUN.CSV | Registro de eventos de ejecución. |
+
+Los archivos UART.CSV y RUN.CSV corresponden al firmware disponible y no forman parte de los registros históricos de P5.
+
+Los paquetes LoRaWAN contienen 11 bytes destinados a representar PM2.5, temperatura, humedad relativa, minutos válidos e identificador del paquete.
+
+Los archivos TTN_UPLINKS.CSV y PDR.CSV corresponden a los registros de recepción y al procesamiento de los datos.
 
 ## 8. Alcances y restricciones
 
@@ -164,7 +190,9 @@ La evaluación experimental comprendió periodos de 8 horas en P1 y P2, 24 horas
 
 La comparación gravimétrica se realizó durante una jornada de 24 horas en cada punto, utilizando los registros de control de calidad del laboratorio. Los resultados permiten cuantificar las diferencias entre ambos métodos, pero no establecer una calibración del SEN66. La incertidumbre y la trazabilidad metrológica de las concentraciones gravimétricas requieren confirmación documental.
 
-El cálculo del PDR se considera preliminar debido a que requiere confirmar el número de paquetes efectivamente transmitidos y su correspondencia con los registros recibidos en TTN.
+La evaluación de la comunicación LoRaWAN se realizó mediante la conciliación de los registros disponibles.
+El PDR calculado corresponde a los estados registrados en los archivos CSV. La confirmación independiente de
+las transmisiones físicas requiere los registros experimentales originales.
 
 ## 9. Material audiovisual
 
