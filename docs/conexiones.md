@@ -40,3 +40,9 @@ El esquema eléctrico actualizado del nodo SEN66
 se encuentra disponible en el siguiente archivo:
 
 [Esquema eléctrico SEN66-LoRaWAN](../diagramas/Esquema_Electrico_SEN66_LoRaWAN.jpg)
+
+## 6. Correspondencia con el firmware
+
+El esquema eléctrico representa la arquitectura del nodo de monitoreo SEN66 y las interfaces de comunicación consideradas en el firmware disponible.
+
+La verificación física de las conexiones, los niveles eléctricos y el sistema de alimentación requiere comprobación técnica del montaje experimental.
