@@ -140,3 +140,4 @@ La evaluación comprende los periodos de monitoreo disponibles en los cinco punt
 La incertidumbre metrológica de las concentraciones gravimétricas y la procedencia de los registros originales de comunicación requieren confirmación documental.
 
 La autonomía y el consumo energético del nodo completo no fueron determinados experimentalmente.
+
