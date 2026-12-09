@@ -1,53 +1,119 @@
+
 # Funcionamiento del sistema de monitoreo SEN66
 
 ## 1. Descripción general
 
-El programa desarrollado para Arduino Mega 2560 permite adquirir mediciones de PM2.5, temperatura y humedad relativa, registrar los datos en una tarjeta microSD y solicitar su transmisión mediante LoRaWAN.
+El sistema de monitoreo utiliza el sensor Sensirion SEN66 y el Arduino Mega 2560 para adquirir, procesar, almacenar y transmitir mediciones de PM2.5, temperatura y humedad relativa.
 
-## 2. Inicialización
+El programa disponible se encuentra en [Monitoreo_SEN66_LA66_9H.ino](../codigo/Monitoreo_SEN66_LA66_9H.ino).
 
-Al encender el sistema, el programa configura las interfaces de comunicación e inicializa el sensor SEN66, el reloj DS3231, la tarjeta microSD y la pantalla LCD.
+## 2. Inicialización del sistema
 
-El módulo LA66 se comunica mediante UART y debe contar previamente con los parámetros necesarios para utilizar la red LoRaWAN.
+Al iniciar, el programa configura las interfaces de comunicación y verifica el funcionamiento del reloj DS3231, la tarjeta microSD y el sensor SEN66.
 
-## 3. Adquisición y almacenamiento
+Asimismo, inicializa la pantalla LCD y la comunicación UART con el módulo Dragino LA66.
 
-El Arduino solicita mediciones del SEN66 aproximadamente cada segundo.
+El inicio de la adquisición se sincroniza mediante el reloj DS3231.
 
-El programa comprueba la validez de las lecturas y almacena los resultados en `PM25SEG.CSV`, incluyendo la fecha y hora proporcionadas por el DS3231.
+## 3. Configuración temporal
 
-Al finalizar cada minuto, calcula los promedios de PM2.5, temperatura y humedad relativa a partir de las lecturas válidas. Estos resultados se guardan en `PM25MIN.CSV`.
+| Parámetro | Configuración |
+|---|---|
+| Duración | 9 horas |
+| Hora de inicio | 07:30 |
+| Hora de finalización | 16:30 |
+| Intervalo de adquisición programado | 1 s |
+| Promedio local | 1 min |
+| Ventana de transmisión | 10 min |
+| Ventanas programadas | 54 |
+| Referencia temporal | Hora local de Perú (UTC-5) |
 
-## 4. Procesamiento de diez minutos
+## 4. Adquisición y almacenamiento
 
-El programa acumula las mediciones válidas correspondientes a ventanas completas de diez minutos.
+El Arduino comprueba la disponibilidad de una nueva medición del SEN66 en cada segundo programado.
 
-La primera ventana parcial posterior al encendido se descarta para la transmisión. El procesamiento comienza en el siguiente límite de diez minutos del reloj.
+Las lecturas se verifican considerando el estado de comunicación con el sensor y los rangos de las variables.
 
-Al finalizar cada ventana, el Arduino calcula los promedios y prepara un paquete LoRaWAN de siete bytes.
+Los registros válidos, inválidos y omitidos se almacenan en PM25SEG.CSV, junto con la fecha y hora correspondiente.
 
-Si no existen muestras válidas durante una ventana completa, no se prepara un paquete.
+Al finalizar cada minuto, se calculan los promedios de PM2.5, temperatura y humedad relativa utilizando las muestras válidas disponibles.
 
-## 5. Transmisión LoRaWAN
+Los resultados se almacenan en PM25MIN.CSV.
 
-Los datos se envían al Dragino LA66 mediante comandos AT por UART.
+## 5. Procesamiento de diez minutos
 
-El programa solicita un envío confirmado a través del puerto LoRaWAN 2 y posteriormente consulta el estado de confirmación mediante `AT+CFS=?`.
+El programa acumula las muestras válidas correspondientes a ventanas completas de diez minutos.
 
-Los resultados de las confirmaciones se registran en `PDR.CSV`.
+El promedio se determina considerando el número total de muestras válidas acumuladas durante cada ventana.
 
-## 6. Visualización local
+C10 = Σ(nj × Cj) / Σnj
 
-La pantalla LCD de 20×4 muestra de manera alternada:
+Donde:
 
-- Mediciones de PM2.5, temperatura y humedad relativa.
-- Información del proyecto.
-- Fecha, hora y estado de los módulos.
+- C10: concentración promedio de diez minutos.
+- Cj: concentración promedio del minuto j.
+- nj: número de muestras válidas del minuto j.
 
-## 7. Continuidad del registro
+El mismo procedimiento se aplica a la temperatura y la humedad relativa.
 
-El almacenamiento local permite conservar las mediciones disponibles aunque la transmisión inalámbrica presente dificultades.
+El firmware realiza este cálculo directamente a partir de las sumas acumuladas, evitando el redondeo intermedio de los promedios por minuto.
 
-El programa informa mediante el Monitor Serie los errores detectados durante la inicialización, adquisición y comunicación.
+Si no existen muestras válidas, se registra la ventana sin solicitar una transmisión.
 
-Los archivos CSV permiten revisar posteriormente la secuencia temporal y la disponibilidad de las mediciones.
+## 6. Preparación del paquete
+
+Los datos se codifican mediante un payload de 11 bytes.
+
+| Campo | Tamaño |
+|---|---:|
+| PM2.5 promedio | 2 bytes |
+| Temperatura promedio | 2 bytes |
+| Humedad relativa promedio | 2 bytes |
+| Minutos válidos | 1 byte |
+| Identificador del paquete | 4 bytes |
+| Total | 11 bytes |
+
+El identificador se obtiene a partir de la marca temporal correspondiente al cierre de la ventana de diez minutos.
+
+## 7. Comunicación LoRaWAN
+
+El Arduino solicita la transmisión de los paquetes mediante comandos AT enviados al módulo Dragino LA66.
+
+El programa registra las solicitudes, respuestas, estados de transmisión e incidencias de comunicación.
+
+El firmware dispone de un parámetro para seleccionar el tipo de transmisión. Su configuración predeterminada utiliza mensajes no confirmados.
+
+## 8. Archivos de almacenamiento
+
+| Archivo | Contenido |
+|---|---|
+| PM25SEG.CSV | Registros individuales. |
+| PM25MIN.CSV | Promedios por minuto. |
+| LORA_TX.CSV | Eventos asociados a cada paquete. |
+| UART.CSV | Comandos y respuestas del LA66. |
+| RUN.CSV | Eventos de ejecución del programa. |
+
+## 9. Visualización local
+
+La pantalla LCD de 20×4 presenta las mediciones disponibles de PM2.5, temperatura y humedad relativa, así como el estado del almacenamiento y la comunicación.
+
+## 10. Finalización del monitoreo
+
+La adquisición finaliza cuando se completa el periodo programado, independientemente del estado de la comunicación LoRaWAN.
+
+El programa dispone de un tiempo máximo de 90 segundos para gestionar los paquetes pendientes durante el cierre.
+
+Los eventos de finalización se almacenan en RUN.CSV.
+
+## 11. Diagrama de flujo
+
+![Diagrama de flujo](../diagramas/Diagrama_Flujo_SEN66.png)
+
+El diagrama representa la secuencia funcional del firmware disponible.
+
+## 12. Alcance del firmware
+
+El programa corresponde a una reconstrucción del firmware considerando la configuración temporal y la estructura de datos utilizada en P5.
+
+Su correspondencia exacta con el programa empleado durante la jornada original no ha sido establecida.
+
