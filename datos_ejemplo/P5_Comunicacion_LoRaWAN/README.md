@@ -1,87 +1,115 @@
+
 # P5 – Evaluación de la comunicación LoRaWAN
 
 ## 1. Descripción
 
-Esta carpeta contiene los registros disponibles para el análisis de la comunicación LoRaWAN del sistema de monitoreo de PM2.5 basado en el sensor SEN66 y el módulo Dragino LA66.
-
-El punto P5 corresponde a la avenida Ejército, ubicada en Arequipa, Perú.
-
-La evaluación considera los mensajes registrados en The Things Network (TTN), su distribución temporal y el cálculo preliminar de la tasa de entrega de paquetes (Packet Delivery Ratio, PDR).
+Esta carpeta contiene los registros utilizados para
+el análisis de la comunicación LoRaWAN del sistema
+de monitoreo de PM2.5 basado en el sensor SEN66
+y el módulo Dragino LA66.
 
 ## 2. Condiciones de evaluación
 
 | Parámetro | Descripción |
 |---|---|
-| Punto de monitoreo | P5 – Avenida Ejército |
+| Punto | P5 – Avenida Ejército |
 | Ubicación | Arequipa, Perú |
-| Fecha | 18 de noviembre de 2026 |
-| Periodo considerado | 07:30–16:30 |
-| Duración | 9 horas |
-| Intervalo programado | 10 minutos |
-| Plataforma de comunicación | LoRaWAN |
-| Módulo | Dragino LA66 |
+| Fecha | 18/11/2026 |
+| Horario | 07:30–16:30 |
+| Duración | 9 h |
+| Intervalo de registro local | 1 s |
+| Promedio local | 1 min |
+| Intervalo de transmisión | 10 min |
+| Ventanas programadas | 54 |
 | Plataforma de recepción | The Things Network (TTN) |
-| Mensajes presentes en el CSV | 54 |
-| Primer registro | 07:40 |
-| Último registro | 16:30 |
+| Longitud del payload | 11 bytes |
+| FPort | 2 |
 
 ## 3. Archivos disponibles
 
-### TTN_AV_EJERCITO_2026.csv
-
-Contiene 54 registros de mensajes de aplicación con fecha, hora, identificador del dispositivo, puerto de comunicación, carga útil y valores decodificados de PM2.5, temperatura y humedad relativa.
-
-Cada registro incluye los siguientes campos:
-
-| Campo | Descripción |
+| Archivo | Descripción |
 |---|---|
-| `time_utc` | Fecha y hora del registro en UTC |
-| `fecha_local` | Fecha local |
-| `hora_local` | Hora local |
-| `end_device_id` | Identificador del dispositivo |
-| `application_id` | Identificador de la aplicación TTN |
-| `f_port` | Puerto LoRaWAN |
-| `frm_payload` | Paquete de datos codificado |
-| `pm25_ug_m3` | Concentración de PM2.5 en µg/m³ |
-| `temperature_c` | Temperatura en °C |
-| `humidity_percent` | Humedad relativa en % |
-| `valid_samples` | Campo de muestras válidas según la decodificación del archivo |
+| PM25SEG_AV_EJERCITO_18-11-2026.csv | Registros con intervalos de 1 s. |
+| PM25MIN_AV_EJERCITO_18-11-2026.csv | Promedios por minuto. |
+| LORA_TX_AV_EJERCITO_18-11-2026.csv | Registros de solicitudes y estados de transmisión. |
+| TTN_UPLINKS_AV_EJERCITO_18-11-2026.csv | Registros de recepción y parámetros de señal. |
+| Calculos_PDR_P5.xlsx | Validación, conciliación y cálculo de indicadores. |
 
-### Calculo_PDR_P5_Av_Ejercito.xlsx
+## 4. Procesamiento de datos
 
-Contiene la organización de los mensajes, la revisión de los intervalos de recepción y el cálculo preliminar de la tasa de entrega de paquetes.
+El procesamiento se realiza mediante el programa
+[Procesar_P5.py](../../codigo/Procesar_P5.py).
 
-## 4. Evaluación del PDR
+Se consideran los siguientes procedimientos:
 
-La tasa de entrega de paquetes se expresa mediante:
+- Verificación de las marcas temporales.
+- Cálculo de promedios por minuto.
+- Cálculo de promedios de 10 minutos.
+- Decodificación de los paquetes.
+- Conciliación de los identificadores de transmisión y recepción.
+- Cálculo del PDR y estadísticas de RSSI y SNR.
 
-**PDR (%) = (N_RX / N_TX) × 100**
+## 5. Resultados
 
-Donde:
+| Indicador | Resultado |
+|---|---:|
+| Registros por segundo | 32400 |
+| Registros por minuto | 540 |
+| Ventanas programadas | 54 |
+| Solicitudes aceptadas registradas | 51 |
+| Solicitudes rechazadas registradas | 3 |
+| Transmisiones con TX Done registrado | 51 |
+| Mensajes únicos recibidos según CSV | 51 |
+| PDR según registros (%) | 100 |
+| Ventanas con recepción registrada (%) | 94,44 |
 
-- **N_RX:** número de mensajes únicos recibidos en TTN.
-- **N_TX:** número de paquetes efectivamente transmitidos por el nodo.
+### 5.1. Tasa de entrega de paquetes
 
-En el CSV se identificaron 54 mensajes.
+PDR_reg (%) = (N_RX / N_TX) × 100
 
-Para el análisis preliminar se consideraron 55 transmisiones, incluyendo una posible transmisión inicial a las 07:30.
+PDR_reg = (51 / 51) × 100 = 100 %
 
-**PDR preliminar = (54 / 55) × 100 = 98,18 %**
+### 5.2. Recepción respecto a ventanas programadas
 
-El número de 55 transmisiones constituye un supuesto pendiente de contrastar con el registro del módulo LA66. Por tanto, el porcentaje calculado no representa todavía un PDR experimental verificado.
+Rp (%) = (N_RX / Np) × 100
 
-## 5. Observaciones sobre los registros
+Rp = (51 / 54) × 100 = 94,44 %
 
-Los 54 mensajes presentan intervalos consecutivos de 10 minutos entre las 07:40 y las 16:30.
+### 5.3. Parámetros de recepción
 
-El archivo disponible contiene un identificador de aplicación con la denominación `simu-monitoreo-pm25`, por lo que debe verificarse la procedencia de los mensajes antes de clasificarlos como transmisiones realizadas por el nodo físico.
+| Variable | Promedio | Mínimo | Máximo | Desv. est. |
+|---|---:|---:|---:|---:|
+| RSSI (dBm) | -55,82 | -65,40 | -48,40 | 4,82 |
+| SNR (dB) | 9,90 | 7,50 | 12,20 | 1,36 |
 
-Asimismo, la estructura de los datos decodificados debe comprobarse frente a la versión del programa Arduino utilizada durante la prueba.
+## 6. Estructura del payload
 
-## 6. Relación con el proyecto
+| Bytes | Variable |
+|---|---|
+| 1–2 | PM2.5 |
+| 3–4 | Temperatura |
+| 5–6 | Humedad relativa |
+| 7 | Minutos válidos |
+| 8–11 | Identificador del paquete |
 
-Estos archivos forman parte de la evaluación del sistema descrito en el artículo:
+La decodificación se realiza mediante
+[Decoder_TTN.js](../../codigo/Decoder_TTN.js).
 
-**Desarrollo y evaluación de un sistema de bajo costo para la medición de PM2.5 basado en el sensor SEN66.**
+## 7. Trazabilidad de los registros
 
-La evaluación de la comunicación LoRaWAN corresponde al punto P5, presentado en la sección 5.3 del artículo.
+Los indicadores corresponden a la conciliación de
+los archivos CSV disponibles.
+
+Las entregas anteriores se conservan en la carpeta
+historico. La procedencia de las lecturas individuales
+y de los eventos de comunicación requiere confirmación
+mediante los registros originales.
+
+El firmware disponible corresponde a una reconstrucción
+del programa y no a una copia verificada del código
+utilizado durante la jornada de monitoreo.
+
+## 8. Relación con el artículo
+
+Los resultados corresponden al punto P5, presentado
+en la sección 4.3, Evaluación de la comunicación LoRaWAN.
