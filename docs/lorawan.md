@@ -68,23 +68,26 @@ La aceptación de un comando no implica necesariamente la recepción del paquete
 
 ## 6. Indicadores de comunicación
 
+
 ### 6.1. PDR según registros
 
-PDR_reg (%) = (N_RX / N_TX) × 100
+PDR_reg (%) = (N_RX_TX / N_TX) × 100
 
 Donde:
 
 - N_TX: número de paquetes con TX Done registrado.
-- N_RX: número de paquetes únicos recibidos que coinciden con los identificadores de N_TX.
+- N_RX_TX: número de mensajes únicos recibidos cuyos
+  identificadores coinciden con dichos paquetes.
 
 ### 6.2. Recepción respecto a ventanas programadas
 
-Rp (%) = (N_RP / Np) × 100
+Rp (%) = (N_RX / Np) × 100
 
 Donde:
 
-- N_RP: número de identificadores únicos recibidos correspondientes a ventanas programadas.
-- Np: número de ventanas programadas.
+- N_RX: número de identificadores únicos recibidos
+  correspondientes a las ventanas programadas.
+- Np: número total de ventanas programadas.
 
 ### 6.3. Parámetros de señal
 
