@@ -1,63 +1,124 @@
+
 # Comunicación LoRaWAN del sistema SEN66
 
 ## 1. Descripción
 
-El sistema utiliza el módulo Dragino LA66 LoRaWAN Shield para transmitir información de PM2.5, temperatura y humedad relativa hacia The Things Network (TTN).
+El sistema utiliza el módulo Dragino LA66 LoRaWAN Shield para transmitir los promedios de PM2.5, temperatura y humedad relativa hacia The Things Network (TTN).
 
-El Arduino Mega 2560 prepara los datos y se comunica con el LA66 mediante comandos AT a través de UART.
+El Arduino Mega 2560 procesa las mediciones y gestiona la comunicación con el LA66 mediante comandos AT.
 
 ## 2. Arquitectura de comunicación
 
-La comunicación comprende los siguientes elementos:
+SEN66 → Arduino Mega 2560 → Dragino LA66 → Gateway LPS8N → TTN
 
-**SEN66 → Arduino Mega 2560 → Dragino LA66 → Gateway LoRaWAN → TTN**
+El Arduino calcula los promedios correspondientes a ventanas completas de diez minutos y prepara los paquetes de datos para su transmisión.
 
-El Arduino calcula los promedios correspondientes a ventanas completas de diez minutos y prepara un paquete de siete bytes para su transmisión.
+## 3. Parámetros de comunicación
 
-El gateway Dragino LPS8N constituye la puerta de enlace considerada en el proyecto.
-
-## 3. Configuración del módulo LA66
-
-El programa utiliza los siguientes parámetros:
-
-| Parámetro | Valor |
+| Parámetro | Configuración |
 |---|---|
-| Comunicación con Arduino | UART mediante SoftwareSerial |
-| Velocidad de comunicación | 9600 baudios |
-| Intervalo de transmisión programado | 10 minutos |
-| Puerto LoRaWAN | 2 |
-| Tamaño del paquete | 7 bytes |
-| Tipo de envío | Confirmado |
+| Módulo LoRaWAN | Dragino LA66 |
+| Interfaz | UART |
+| Velocidad UART | 9600 baudios |
+| Intervalo programado | 10 min |
+| FPort | 2 |
+| Longitud del payload | 11 bytes |
+| Tipo de envío predeterminado | No confirmado |
+| Plataforma de recepción | The Things Network |
 
-El programa solicita el envío mediante el comando:
+El firmware permite seleccionar el tipo de envío mediante el parámetro UPLINK_CONFIRMADO.
 
-`AT+SENDB=01,2,7,<payload>`
+La configuración predeterminada del firmware disponible utiliza mensajes no confirmados.
 
-La configuración de identificación del dispositivo, las claves OTAA, el plan regional y los canales deben establecerse previamente en el LA66 y ser compatibles con el gateway y TTN.
+Los registros CSV utilizados en P5 contienen estados de confirmación ACK. Por tanto, deben distinguirse de la configuración predeterminada del firmware reconstruido.
 
-No deben publicarse claves privadas ni credenciales de acceso.
+Las credenciales y claves privadas de acceso a la red no se incluyen en el repositorio.
 
-## 4. Decodificación de mensajes
+## 4. Estructura de los paquetes
 
-Los paquetes incluyen los promedios de PM2.5, temperatura y humedad relativa, junto con el número de minutos válidos de la ventana.
+| Bytes | Variable |
+|---|---|
+| 1–2 | Concentración promedio de PM2.5 |
+| 3–4 | Temperatura promedio |
+| 5–6 | Humedad relativa promedio |
+| 7 | Número de minutos válidos |
+| 8–11 | Identificador del paquete |
 
-El decodificador correspondiente se encuentra en [ttn_decoder.js](ttn_decoder.js).
+Los promedios ambientales se representan mediante valores enteros escalados por un factor de 10.
 
-La estructura de los datos recibidos debe coincidir con la versión del firmware utilizada durante la transmisión.
+El identificador corresponde al cierre de la ventana temporal de diez minutos.
 
-## 5. Evaluación de comunicación
+La decodificación se realiza mediante [Decoder_TTN.js](../codigo/Decoder_TTN.js).
 
-El programa consulta el estado ACK después de solicitar los envíos confirmados.
+## 5. Registro de la comunicación
 
-El archivo `PDR.CSV` registra los resultados de estas consultas. El porcentaje calculado en el archivo corresponde a confirmaciones ACK respecto a comandos de transmisión aceptados.
+El firmware disponible registra los eventos de comunicación en LORA_TX.CSV y UART.CSV.
 
-Para evaluar el PDR extremo a extremo se requiere contrastar el número de paquetes efectivamente transmitidos con los mensajes únicos recibidos en TTN.
+Se distinguen los siguientes estados:
 
-## 6. Prueba P5
+| Estado | Descripción |
+|---|---|
+| Solicitud | Petición de transmisión al LA66. |
+| Aceptado | Comando aceptado por el módulo. |
+| TX Done | Evento local de transmisión registrado. |
+| ACK | Estado de confirmación, cuando corresponde. |
+| RX | Mensaje recibido según los registros de TTN. |
 
-La evaluación de comunicación considerada en el artículo corresponde a la avenida Ejército (P5), el 18 de noviembre de 2026.
+La aceptación de un comando no implica necesariamente la recepción del paquete en TTN.
 
-El archivo disponible contiene 54 mensajes registrados entre las 07:40 y las 16:30 horas, con intervalos de diez minutos.
+## 6. Indicadores de comunicación
 
-Se obtuvo un PDR preliminar de 98,18 % considerando 55 transmisiones y 54 recepciones. 
-Los datos correspondientes se encuentran en [P5_Comunicacion_LoRaWAN](../datos_ejemplo/P5_Comunicacion_LoRaWAN/).
+### 6.1. PDR según registros
+
+PDR_reg (%) = (N_RX / N_TX) × 100
+
+Donde:
+
+- N_TX: número de paquetes con TX Done registrado.
+- N_RX: número de paquetes únicos recibidos que coinciden con los identificadores de N_TX.
+
+### 6.2. Recepción respecto a ventanas programadas
+
+Rp (%) = (N_RP / Np) × 100
+
+Donde:
+
+- N_RP: número de identificadores únicos recibidos correspondientes a ventanas programadas.
+- Np: número de ventanas programadas.
+
+### 6.3. Parámetros de señal
+
+- RSSI: intensidad de señal recibida, expresada en dBm.
+- SNR: relación señal a ruido, expresada en dB.
+
+Se calculan el promedio, mínimo, máximo y desviación estándar muestral de los registros disponibles.
+
+## 7. Evaluación de P5
+
+| Parámetro | Resultado |
+|---|---:|
+| Duración (h) | 9 |
+| Ventanas programadas | 54 |
+| Solicitudes aceptadas | 51 |
+| Solicitudes rechazadas | 3 |
+| Paquetes con TX Done registrado | 51 |
+| Recepciones únicas conciliadas | 51 |
+| PDR según registros (%) | 100 |
+| Recepción respecto a ventanas programadas (%) | 94,44 |
+
+| Variable | Promedio | Mínimo | Máximo | Desv. est. |
+|---|---:|---:|---:|---:|
+| RSSI (dBm) | -55,82 | -65,40 | -48,40 | 4,82 |
+| SNR (dB) | 9,90 | 7,50 | 12,20 | 1,36 |
+
+Los cálculos se realizan mediante [Procesar_P5.py](../codigo/Procesar_P5.py).
+
+Los registros se encuentran en [P5_Comunicacion_LoRaWAN](../datos_ejemplo/P5_Comunicacion_LoRaWAN/).
+
+## 8. Alcance de la evaluación
+
+Los indicadores corresponden a la conciliación de los archivos CSV disponibles.
+
+El evento TX Done constituye un estado local registrado y no una verificación independiente de las emisiones de radiofrecuencia.
+
+La correspondencia entre los registros de comunicación, el nodo físico y el firmware utilizado durante la jornada original requiere confirmación documental.
