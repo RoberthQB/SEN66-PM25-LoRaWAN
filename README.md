@@ -51,15 +51,26 @@ El sistema realiza las siguientes operaciones:
 3. Verificación de las lecturas y almacenamiento en microSD con fecha y hora.
 4. Cálculo de promedios por minuto a partir de las mediciones válidas.
 5. Cálculo de promedios de 10 minutos para la comunicación LoRaWAN.
-6. Codificación de las variables en paquetes de 7 bytes.
-7. Solicitud de transmisión mediante el módulo Dragino LA66.
-8. Registro de las respuestas de confirmación de los paquetes.
+6. Codificación de las variables en paquetes de 11 bytes.
+7. Gestión de la transmisión mediante el módulo Dragino LA66.
+8. Registro de los eventos de comunicación.
 9. Visualización de las mediciones mediante la pantalla LCD.
-10. Finalización del monitoreo al cumplirse la duración configurada.
+10. Finalización del monitoreo según el periodo programado,
+    independientemente del estado de la comunicación LoRaWAN.
 
 La duración se configura en el programa mediante:
 
-`const unsigned long DURACION_HORAS = 8UL;`
+La configuración del firmware disponible se establece mediante:
+
+```cpp
+const uint32_t DURACION_MIN = 9UL * 60UL;
+const bool INICIO_FIJO = true;
+const uint8_t HORA_INICIO = 7, MINUTO_INICIO = 30;
+La configuración temporal del firmware disponible se establece mediante:
+```cpp
+const uint32_t DURACION_MIN = 9UL * 60UL;
+const bool INICIO_FIJO = true;
+const uint8_t HORA_INICIO = 7, MINUTO_INICIO = 30;
 
 ## 4. Evaluación experimental
 
