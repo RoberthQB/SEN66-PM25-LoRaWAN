@@ -27,6 +27,7 @@ El SEN66 es un sensor ambiental que integra la medición de material particulado
 
 En este proyecto se utilizan principalmente las mediciones de PM2.5, temperatura y humedad relativa. La comunicación con el Arduino Mega 2560 se realiza mediante el protocolo I²C.
 
+
 **Características principales:**
 
 - Fabricante: Sensirion.
@@ -37,6 +38,14 @@ En este proyecto se utilizan principalmente las mediciones de PM2.5, temperatura
 - Concentración de PM2.5 expresada en µg/m³.
 - Temperatura expresada en °C.
 - Humedad relativa expresada en %.
+- Rango de concentración másica especificado: 0–1000 µg/m³.
+- Rango de salida de concentración másica: 0–6000 µg/m³.
+
+El rango de salida digital no implica que las especificaciones
+de precisión se mantengan en todo dicho intervalo.
+
+Fuente: [Datasheet SEN6x, versión 1.0, octubre de 2026](https://sensirion.com/media/documents/FAFC548D/6AC50BC5/PS_DS_SEN6x.pdf).
+
 
 ### 3.2. Arduino Mega 2560
 
@@ -73,10 +82,13 @@ En el programa de monitoreo se consideran los siguientes archivos:
 
 | Archivo | Contenido |
 |---|---|
-| `PM25SEG.CSV` | Lecturas individuales del SEN66. |
-| `PM25MIN.CSV` | Promedios calculados por minuto. |
-| `PM25_10M.CSV` | Promedios correspondientes a ventanas de diez minutos, en la versión de código que incorpora este registro. |
-| `LORA.CSV` | Solicitudes y eventos de comunicación, en la versión de código que incorpora este registro. |
+| PM25SEG.CSV | Registros individuales del SEN66. |
+| PM25MIN.CSV | Promedios calculados por minuto. |
+| LORA_TX.CSV | Eventos asociados a los paquetes LoRaWAN. |
+| UART.CSV | Comandos y respuestas del módulo LA66. |
+| RUN.CSV | Eventos de ejecución del programa. |
+
+Estos archivos corresponden al firmware disponible.
 
 ### 3.5. Pantalla LCD 20×4
 
@@ -134,6 +146,10 @@ Las funciones principales son:
 
 Los niveles de alimentación y de las señales de comunicación deben corresponder a las especificaciones de cada componente, especialmente en las interfaces entre dispositivos de 5 V y 3,3 V.
 
+Los valores de consumo indicados en las especificaciones de los componentes corresponden a cada módulo individual.
+
+El consumo energético y la autonomía del nodo completo no fueron determinados experimentalmente.
+
 ## 4. Integración de los componentes
 
 El funcionamiento general del sistema se desarrolla mediante la siguiente secuencia:
@@ -178,7 +194,7 @@ El funcionamiento general del sistema se desarrolla mediante la siguiente secuen
 | Cable de conexión | 2 m | 0,29/m | 0,58 |
 | Placa de circuito impreso | 1 | 0,87 | 0,87 |
 | Carcasa del nodo | 1 | 4,36 | 4,36 |
-| **Costo total del nodo** | | | **202,91** |
+| **Subtotal de materiales del nodo** | | | **202,91** |
 
 ### 6.2. Infraestructura de comunicación
 
@@ -191,12 +207,14 @@ El funcionamiento general del sistema se desarrolla mediante la siguiente secuen
 
 | Concepto | Costo (USD) |
 |---|---:|
-| Nodo de monitoreo | 202,91 |
+| Materiales del nodo de monitoreo | 202,91 |
 | Infraestructura de comunicación | 163,20 |
-| **Costo total del sistema** | **366,11** |
+| **Subtotal de componentes y materiales** | **366,11** |
+
+El presupuesto comprende los componentes y materiales considerados en la implementación del sistema.
+
+No incluye mano de obra, mantenimiento, calibración, instrumentos de referencia ni costos operativos.
 
 Los precios en soles se convirtieron a dólares utilizando el tipo de cambio venta de la SBS del 19 de noviembre de 2026 (S/ 3,442 por USD 1).
-
-El presupuesto comprende los componentes y materiales utilizados en la implementación del sistema. No incluye mano de obra, mantenimiento ni costos operativos.
 
 El costo del gateway se presenta por separado, debido a que puede gestionar la comunicación de múltiples nodos LoRaWAN.
