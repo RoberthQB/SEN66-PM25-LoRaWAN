@@ -6,9 +6,9 @@ Registros fotográficos de las mediciones de tensión del sistema de alimentaci�
 
 | Medición | Registro fotográfico |
 |---|---|
-| Tensión de las baterías | [Tension_Bateria.jpg](alimentacion/Tension_Bateria.jpg) |
-| Alimentación de 5 V | [Tension_5V.jpg](alimentacion/Tension_5V.jpg) |
-| Alimentación de 3,3 V | [Tension_3V3.jpg](alimentacion/Tension_3V3.jpg) |
+| Tensión de las baterías | [Tension_Bateria.jpg](alimentacion/Tension_Bateria.jpeg) |
+| Alimentación de 5 V | [Tension_5V.jpg](alimentacion/Tension_5V.jpeg) |
+| Alimentación de 3,3 V | [Tension_3V3.jpg](alimentacion/Tension_3V3.jpeg) |
 
 ## Distribución interna
 
