@@ -1,0 +1,4 @@
+Fecha,Hora,Inicio_RTC,Fin_RTC,Evento,Detalle;;;;
+2026-12-05,05:59:59,1796450400,1796504400,PLAN,Planificacion de monitoreo; inicio 06:00; duracion 15 horas; finalizacion 21:00; transmision cada 10 minutos
+2026-12-05,06:00:00,1796450400,1796504400,INICIO,Inicio de adquisicion y monitoreo SEN66 en Av. Ejercito; periodo programado de 15 horas;;;
+2026-12-05,21:00:00,1796450400,1796504400,FIN,Fin del periodo programado de monitoreo de 15 horas;;;;
