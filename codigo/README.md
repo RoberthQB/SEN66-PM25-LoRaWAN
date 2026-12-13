@@ -2,122 +2,112 @@
 
 ## 1. Descripción general
 
-Esta carpeta contiene el código fuente desarrollado para el sistema de monitoreo de material particulado fino (PM2.5), basado en el sensor Sensirion SEN66 y la plataforma Arduino Mega 2560.
+Esta carpeta contiene el código fuente del sistema de monitoreo de material particulado fino (PM2.5), basado en el sensor Sensirion SEN66 y la plataforma Arduino Mega 2560. El sistema incorpora un reloj DS3231, una tarjeta microSD, una pantalla LCD de 20×4 y un módulo Dragino LA66 para la comunicación LoRaWAN.
 
-El programa permite adquirir mediciones de PM2.5, temperatura y humedad relativa, almacenar los registros en una tarjeta microSD y transmitir promedios de 10 minutos mediante el módulo Dragino LA66 LoRaWAN Shield hacia The Things Network (TTN).
-
-El sistema también incorpora un reloj DS3231 para registrar la fecha y hora de las mediciones y una pantalla LCD de 20×4 para visualizar los datos durante su funcionamiento.
-
-## 2. Archivo principal
-
-**Monitoreo_SEN66_LA66_PDR_confirmado.ino**
-
-Programa desarrollado para Arduino Mega 2560 que integra las funciones de adquisición, procesamiento, almacenamiento y comunicación inalámbrica.
-
-## 3. Funcionamiento del programa
-
-El código realiza las siguientes operaciones:
-
-1. Inicializa el sensor SEN66, el reloj DS3231, la tarjeta microSD, la pantalla LCD y la comunicación UART con el módulo LA66.
-2. Adquiere las mediciones del SEN66 aproximadamente cada segundo.
-3. Registra las lecturas en la tarjeta microSD junto con la fecha y hora correspondiente.
-4. Calcula promedios por minuto a partir de las muestras válidas.
-5. Calcula promedios de PM2.5, temperatura y humedad relativa para ventanas completas de 10 minutos.
-6. Prepara un paquete de 7 bytes con los valores promediados para su transmisión mediante LoRaWAN.
-7. Solicita el envío de los paquetes mediante el módulo LA66 y registra el resultado de las confirmaciones ACK.
-8. Muestra las mediciones disponibles en la pantalla LCD y los mensajes de funcionamiento en el Monitor Serie.
-
-## 4. Archivos generados en la tarjeta microSD
-
-El programa crea tres archivos CSV:
+## 2. Archivos principales
 
 | Archivo | Descripción |
 |---|---|
-| `PM25SEG.CSV` | Registros individuales de PM2.5, temperatura, humedad relativa, fecha, hora y estado de validez de la lectura. |
-| `PM25MIN.CSV` | Promedios de las mediciones por minuto y número de muestras válidas. |
-| `PDR.CSV` | Registro de los envíos aceptados por el módulo LA66, las confirmaciones ACK y los porcentajes calculados. |
+| [Monitoreo_SEN66_LA66_15H_10MIN.ino](Monitoreo_SEN66_LA66_15H_10MIN.ino) | Programa de adquisición, almacenamiento y comunicación durante 15 horas. |
+| [Decoder_TTN.js](Decoder_TTN.js) | Decodificador JavaScript de 11 bytes para FPort 2. |
+| [Procesar_P5.py](Procesar_P5.py) | Validación y procesamiento de los seis archivos CSV de P5. |
 
-Los promedios de 10 minutos se utilizan para preparar los paquetes LoRaWAN y no se almacenan en un archivo CSV independiente en esta versión del programa.
+## 3. Funcionamiento del programa
+
+El firmware inicializa el sensor y los módulos, registra las lecturas aproximadamente cada segundo, calcula promedios por minuto y acumula las muestras válidas en ventanas de diez minutos. Codifica los promedios de PM2.5, temperatura y humedad relativa junto con el número de minutos válidos y el identificador temporal. Registra los estados finales de transmisión y los eventos UART y RUN. El tiempo de adquisición se controla mediante millis() y la fecha y hora mediante el RTC DS3231.
+
+## 4. Archivos generados en la tarjeta microSD
+
+| Archivo | Descripción |
+|---|---|
+| PM25SEG.CSV | Registros individuales de las mediciones y su validez. |
+| PM25MIN.CSV | Promedios por minuto y número de muestras válidas. |
+| LORA_TX.CSV | Identificadores, estados finales e incidencias de transmisión. |
+| UART.CSV | Comandos y respuestas del LA66. |
+| RUN.CSV | Eventos de ejecución. |
+
+Los promedios de diez minutos se calculan a partir de las sumas de las muestras válidas, sin redondear primero los promedios por minuto. El archivo LORA_TX registra el promedio de PM2.5 y los estados finales por identificador. No se genera PDR.CSV en el Arduino.
 
 ## 5. Comunicación LoRaWAN
 
-La transmisión de datos se realiza mediante el Dragino LA66 LoRaWAN Shield, conectado al Arduino Mega 2560 a través de una interfaz UART.
+La versión disponible solicita uplinks confirmados y consulta el estado de confirmación. Se distinguen los estados de aceptación del comando, TX Done y ACK. El identificador se genera a partir del RTC al cerrar la ventana.
 
-El programa utiliza el comando `AT+SENDB` para solicitar transmisiones confirmadas y consulta `AT+CFS=?` para obtener el estado de confirmación.
+| Bytes | Variable | Codificación |
+|---|---|---|
+| 1–2 | PM2.5 promedio | Entero de 16 bits sin signo, escala ×10 |
+| 3–4 | Temperatura promedio | Entero de 16 bits con signo, escala ×10 |
+| 5–6 | Humedad relativa promedio | Entero de 16 bits sin signo, escala ×10 |
+| 7 | Minutos válidos | Entero de 8 bits sin signo |
+| 8–11 | ID del paquete | Entero de 32 bits sin signo |
+| **Total** | | **11 bytes** |
 
-Los paquetes contienen la siguiente información:
+El decodificador interpreta los campos ambientales dividiendo sus enteros entre diez. Los campos de varios bytes se representan en big endian.
 
-| Campo | Tamaño |
-|---|---|
-| Concentración de PM2.5 | 2 bytes |
-| Temperatura | 2 bytes |
-| Humedad relativa | 2 bytes |
-| Número de minutos válidos | 1 byte |
-| **Total** | **7 bytes** |
+El decoder publicado exige de 1 a 10 minutos válidos, PM2.5 codificado no superior a 60000 y un identificador múltiplo de 600 segundos. Estas restricciones son compatibles con los registros actuales de P5, pero no cubren todas las salidas posibles del firmware de inicio inmediato.
 
-Las concentraciones de PM2.5, la temperatura y la humedad relativa se codifican multiplicando los valores por 10. Los datos se transmiten mediante el puerto LoRaWAN 2.
+## 6. Procesamiento del PDR
 
-El último byte representa la cantidad de minutos válidos dentro de cada ventana de 10 minutos.
+El programa Python concilia los identificadores de los paquetes con TX Done registrado y los mensajes únicos recibidos según el CSV de TTN.
 
-El módulo LA66 debe contar previamente con la configuración regional y los parámetros de conexión necesarios para utilizar la red LoRaWAN.
+PDR_reg (%) = (N_RX_TX / N_TX) × 100
 
-## 6. Registro del PDR
+La ausencia de un estado ACK determinado no se interpreta como pérdida del paquete.
 
-El programa incluye un archivo denominado `PDR.CSV`, destinado a registrar los resultados de las transmisiones confirmadas.
-
-El cálculo implementado en el firmware relaciona el número de confirmaciones ACK recibidas con el número de comandos de transmisión aceptados por el módulo LA66.
-
-Este indicador permite analizar el comportamiento de las confirmaciones de comunicación. Para determinar la tasa de entrega de paquetes recibidos en TTN, es necesario comparar los registros de transmisión efectiva con los mensajes únicos recibidos en la plataforma.
+Los datos y resultados se encuentran en [P5_Comunicacion_LoRaWAN](../datos_ejemplo/P5_Comunicacion_LoRaWAN/). El cálculo se complementa con [Calculos_PDR_P5.xlsx](../datos_ejemplo/P5_Comunicacion_LoRaWAN/Calculos_PDR_P5.xlsx).
 
 ## 7. Bibliotecas utilizadas
 
-Para compilar el programa en Arduino IDE se requieren las siguientes bibliotecas:
-
-- `Wire.h`: comunicación I2C.
-- `SPI.h`: comunicación SPI.
-- `SD.h`: almacenamiento en tarjeta microSD.
-- `SoftwareSerial.h`: comunicación UART con el módulo LA66.
-- `SensirionI2cSen66.h`: comunicación con el sensor SEN66.
-- `LiquidCrystal_I2C.h`: control de la pantalla LCD.
-- `RTClib.h`: manejo del reloj DS3231.
-
-También se utilizan bibliotecas estándar de C/C++ para operaciones matemáticas y procesamiento de datos.
+- Wire.h
+- SPI.h
+- SD.h
+- SoftwareSerial.h
+- SensirionI2cSen66.h
+- LiquidCrystal_I2C.h
+- RTClib.h
+- math.h y string.h
 
 ## 8. Configuración principal
 
-| Componente | Configuración |
+| Parámetro | Configuración |
 |---|---|
 | Microcontrolador | Arduino Mega 2560 |
 | Sensor | Sensirion SEN66 |
-| Comunicación SEN66 | I2C |
 | Reloj | DS3231 |
-| Pantalla | LCD 20×4, dirección 0x27 |
-| Almacenamiento | microSD, pin CS 49 |
+| Pantalla | LCD 20×4 |
+| Almacenamiento | microSD |
 | Comunicación LoRaWAN | Dragino LA66 |
-| UART del LA66 | RX D10 / TX D11 del Arduino |
-| Velocidad UART LA66 | 9600 baudios |
+| Velocidad UART | 9600 baudios |
 | Monitor Serie | 115200 baudios |
-| Adquisición programada | 1 segundo |
-| Promedio local | 1 minuto |
-| Intervalo de transmisión | 10 minutos |
+| Duración | 900 min (15 h) |
+| Inicio | Al finalizar la inicialización |
+| Adquisición programada | 1 s |
+| Promedio local | 1 min |
+| Ventana de transmisión | 10 min |
+| Ventanas nominales | 90 |
 | Puerto LoRaWAN | 2 |
 
-## 9. Instrucciones de uso
+## 9. Reproducción de los cálculos
 
-1. Instalar Arduino IDE y seleccionar la placa Arduino Mega 2560.
-2. Instalar las bibliotecas necesarias para el funcionamiento del programa.
-3. Conectar los módulos de acuerdo con el esquema eléctrico del sistema.
-4. Configurar previamente el módulo LA66 para la red LoRaWAN correspondiente.
-5. Abrir el archivo [Monitoreo_SEN66_LA66_PDR.ino](Monitoreo_SEN66_LA66_PDR.ino).
-6. Compilar y cargar el programa en el Arduino Mega 2560.
-7. Abrir el Monitor Serie a 115200 baudios para verificar la inicialización y las mediciones.
-8. Comprobar los registros almacenados en la tarjeta microSD.
-9. Verificar la recepción de los mensajes transmitidos en The Things Network (TTN).
+Se requiere Python 3, sin paquetes externos. Desde la carpeta principal del repositorio:
 
-Antes de iniciar una prueba de monitoreo, se debe verificar que la fecha y hora del DS3231 sean correctas.
+```powershell
+python codigo/Procesar_P5.py
+```
 
-## 10. Aplicación del código
+Para indicar una carpeta de entrada diferente:
 
-Este programa forma parte del proyecto de investigación **«Desarrollo y evaluación de un sistema de bajo costo para la medición de PM2.5 basado en el sensor SEN66»**, desarrollado en la Escuela Profesional de Ingeniería Electrónica de la Universidad Nacional de San Agustín de Arequipa.
+```powershell
+python codigo/Procesar_P5.py --datos "ruta/a/P5_Comunicacion_LoRaWAN"
+```
 
-El código se publica con fines de documentación académica y para facilitar la consulta de la arquitectura y el funcionamiento del sistema de monitoreo.
+Los ocho CSV se generan en resultados_P5, o en la carpeta indicada mediante --salida. La documentación de instalación se encuentra en [instalacion.md](../docs/instalacion.md).
+
+## 10. Aplicación y trazabilidad del código
+
+El código forma parte del proyecto de investigación desarrollado en la Escuela Profesional de Ingeniería Electrónica de la Universidad Nacional de San Agustín de Arequipa.
+
+Los indicadores corresponden a la conciliación de los archivos CSV disponibles. Los identificadores de los registros de P5 corresponden al inicio de las ventanas; el firmware publicado genera el identificador al cierre.
+
+La hora efectiva de transmisión, la procedencia de los eventos originales y la correspondencia exacta del firmware ejecutado requieren confirmación documental independiente.
+
+Las versiones anteriores se conservan en [historico/](historico/).
