@@ -17,7 +17,7 @@ Los documentos describen los componentes utilizados, las conexiones, la estructu
 | [Instalación](instalacion.md) | Preparación del entorno Arduino y comprobación inicial. |
 | [LoRaWAN](lorawan.md) | Comunicación entre el nodo LA66, el gateway y TTN. |
 | [Pruebas](pruebas.md) | Descripción de las evaluaciones realizadas en P1–P5. |
-| [Decodificador TTN](ttn_decoder.js) | Código JavaScript para interpretar los paquetes del nodo. |
+| [Decodificador TTN](../codigo/Decoder_TTN.js) | Decodificación de los paquetes LoRaWAN de 11 bytes. |
 
 ## Documentación complementaria
 
