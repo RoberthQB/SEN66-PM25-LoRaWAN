@@ -10,9 +10,9 @@ Los datos están organizados según las tres etapas de evaluación consideradas 
 
 | Carpeta | Puntos de monitoreo | Descripción |
 |---|---|---|
-| `P1_P2_Funcionamiento/` | P1 y P2 | Registros de PM2.5 utilizados para evaluar el funcionamiento del nodo y la continuidad de los datos disponibles. |
-| `P3_P4_Comparacion/` | P3 y P4 | Registros del SEN66, documentación gravimétrica y cálculo de los indicadores de comparación. |
-| `P5_Comunicacion_LoRaWAN/` | P5 | Registros disponibles de TTN y cálculo preliminar de la tasa de entrega de paquetes (PDR). |
+| [P1_P2_Funcionamiento/](P1_P2_Funcionamiento/) | P1 y P2 | Registros de PM2.5 utilizados para evaluar el funcionamiento del nodo y la continuidad de los datos disponibles. |
+| [P3_P4_Comparacion/](P3_P4_Comparacion/) | P3 y P4 | Registros del SEN66, documentación gravimétrica y cálculo de los indicadores de comparación. |
+| [P5_Comunicacion_LoRaWAN/](P5_Comunicacion_LoRaWAN/) | P5 | Registros locales, UART, RUN, recepción TTN y cálculo de disponibilidad y PDR según registros. |
 
 ## 3. Puntos de monitoreo
 
@@ -50,14 +50,15 @@ Los indicadores utilizados fueron:
 
 Asimismo, se analizaron los valores de temperatura y humedad relativa para caracterizar las condiciones ambientales durante el monitoreo.
 
-
 ### P5: Comunicación LoRaWAN
 
-Se consideró el periodo comprendido entre las 07:30 y las 16:30 horas, con una transmisión programada cada 10 minutos.
+Se consideraron los registros del 5 de diciembre de 2026, entre las 06:00 y las 21:00 horas, con 90 ventanas programadas de diez minutos.
 
-El archivo disponible contiene 54 mensajes registrados en TTN, entre las 07:40 y las 16:30 horas.
+Los seis archivos CSV contienen 54000 registros individuales (53999 válidos), 900 promedios por minuto, 90 registros de transmisión, 90 mensajes únicos de recepción, 450 registros UART y tres eventos RUN.
 
-Para el cálculo preliminar del PDR se consideraron 55 transmisiones y 54 mensajes recibidos, obteniéndose un valor de 98,18 %. Este resultado depende de confirmar la transmisión inicial considerada en el cálculo y de verificar la procedencia de los mensajes registrados.
+La disponibilidad de datos fue de 99,9981 %. El PDR según registros fue de 100 % (90/90), al igual que la recepción respecto a las ventanas programadas. Los 90 estados ACK se mantienen como no determinados.
+
+Los [registros y cálculos de P5](P5_Comunicacion_LoRaWAN/) se conservan separados de las [versiones históricas](P5_Comunicacion_LoRaWAN/historico/).
 
 ## 5. Procesamiento de los datos
 
@@ -67,20 +68,21 @@ Los archivos se utilizaron para:
 - Revisar la continuidad de los registros de monitoreo.
 - Comparar las concentraciones promedio de 24 horas del SEN66 con las obtenidas mediante el método gravimétrico.
 - Calcular los indicadores MBE, MAE y RMSE.
-- Analizar los intervalos de recepción de los mensajes LoRaWAN.
-- Documentar el procedimiento de cálculo del PDR.
+- Validar los promedios de P5, decodificar los paquetes y conciliar los registros TX, RX, UART y RUN.
+- Calcular los indicadores de disponibilidad, PDR y estadísticas de RSSI y SNR.
 
-Los archivos originales y los resultados procesados deben mantenerse diferenciados para facilitar la revisión de los cálculos.
+Los archivos de entrada y los resultados procesados se mantienen diferenciados.
+
+En P5, [Procesar_P5.py](../codigo/Procesar_P5.py) genera los ocho CSV de resultados sin modificar los datos de entrada.
+
+El [Excel de cálculos](P5_Comunicacion_LoRaWAN/Calculos_PDR_P5.xlsx) complementa el procesamiento. Los hashes SHA-256 permiten identificar los archivos analizados, sin acreditar por sí solos su procedencia experimental.
 
 ## 6. Documentación complementaria
 
-La documentación del sistema de monitoreo de PM2.5 se encuentra organizada en las siguientes carpetas del repositorio:
-
-- **[Código fuente](../codigo/):** contiene el programa `Monitoreo_SEN66_LA66_PDR.ino`, desarrollado para la adquisición, el procesamiento, el almacenamiento y la transmisión de las mediciones mediante LoRaWAN.
-- **[Diagramas](../diagramas/):** contiene los esquemas de arquitectura, conexiones eléctricas y flujo de funcionamiento del sistema.
-- **[Documentación técnica](../docs/):** incluye información sobre los componentes, conexiones, formato de datos, funcionamiento y configuración del sistema.
-
-Los principales documentos técnicos disponibles son:
+- **[Código fuente](../codigo/):** firmware de 15 horas, decodificador TTN y procesamiento Python.
+- **[Diagramas](../diagramas/):** esquemas de arquitectura, conexiones y flujo de funcionamiento.
+- **[Documentación técnica](../docs/):** componentes, formato de datos, funcionamiento y configuración del sistema.
+- **[Evidencias](../evidencias/):** registros fotográficos de alimentación y distribución interna.
 
 | Documento | Contenido |
 |---|---|
@@ -88,8 +90,6 @@ Los principales documentos técnicos disponibles son:
 | [conexiones.md](../docs/conexiones.md) | Conexiones entre el Arduino Mega 2560 y los módulos del sistema. |
 | [formato-datos.md](../docs/formato-datos.md) | Estructura y descripción de los archivos de datos. |
 | [funcionamiento.md](../docs/funcionamiento.md) | Secuencia de adquisición, procesamiento, almacenamiento y transmisión. |
-
-La información complementaria permite consultar la implementación del nodo SEN66 y el procedimiento empleado para registrar y procesar las mediciones.
 
 ## 7. Proyecto de investigación
 
