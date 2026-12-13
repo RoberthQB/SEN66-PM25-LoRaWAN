@@ -1,4 +1,3 @@
-
 # Pruebas y evaluación del sistema de monitoreo de PM2.5
 
 ## 1. Descripción
@@ -17,7 +16,7 @@ La evaluación del sistema se organizó en cinco puntos de monitoreo ubicados en
 | P2 | Av. Independencia | 17/11/2026 | 8 h | Funcionamiento y almacenamiento. |
 | P3 | Fundo Maldonado | 01/12/2026 | 24 h | Comparación gravimétrica. |
 | P4 | Fundo Santa Marta | 30/11/2026 | 24 h | Comparación gravimétrica. |
-| P5 | Av. Ejército | 18/11/2026 | 9 h | Comunicación LoRaWAN. |
+| P5 | Av. Ejército | 05/12/2026 | 15 h | Comunicación LoRaWAN. |
 
 ## 3. Funcionamiento y almacenamiento: P1 y P2
 
@@ -85,43 +84,81 @@ Los documentos de respaldo y archivos de cálculo se encuentran en [P3_P4_Compar
 
 ## 5. Comunicación LoRaWAN: P5
 
-El periodo considerado corresponde al 18 de noviembre de 2026, entre las 07:30 y las 16:30 horas.
+Se analizaron los registros del 5 de diciembre de 2026, entre las 06:00 y las 21:00 horas (UTC-5), durante 15 horas.
 
 ### 5.1. Registros disponibles
 
-| Parámetro | Cantidad |
+| Indicador | Resultado |
 |---|---:|
-| Registros por segundo | 32400 |
-| Registros por minuto | 540 |
-| Ventanas programadas | 54 |
-| Solicitudes registradas | 54 |
-| Solicitudes aceptadas | 51 |
-| Solicitudes rechazadas | 3 |
-| Paquetes con TX Done registrado | 51 |
-| Recepciones únicas conciliadas | 51 |
+| Registros individuales esperados | 54000 |
+| Registros individuales disponibles | 54000 |
+| Registros válidos | 53999 |
+| Registros inválidos | 1 |
+| Registros faltantes | 0 |
+| Registros duplicados | 0 |
+| Registros por minuto | 900 |
+| Promedios por minuto coincidentes | 900 |
+| Ventanas programadas | 90 |
+| Solicitudes registradas | 90 |
+| Solicitudes aceptadas | 90 |
+| Solicitudes rechazadas | 0 |
+| Paquetes con TX Done registrado | 90 |
+| Estados ACK no determinados | 90 |
+| Recepciones únicas conciliadas | 90 |
+| Payloads con promedios coincidentes | 88 |
+| Disponibilidad de datos (%) | 99,9981 |
+| PDR según registros (%) | 100 |
+| Recepción respecto a ventanas programadas (%) | 100 |
 
-### 5.2. Indicadores de comunicación
+### 5.2. Indicadores de disponibilidad y comunicación
 
-PDR según registros = (51 / 51) × 100 = 100 %
+D (%) = (N_validos / N_esperados) × 100
 
-Recepción respecto a ventanas programadas = (51 / 54) × 100 = 94,44 %
+D = (53999 / 54000) × 100 = 99,9981 %
+
+PDR_reg (%) = (N_RX_TX / N_TX) × 100
+
+PDR_reg = (90 / 90) × 100 = 100 %
+
+Rp (%) = (N_RX / Np) × 100
+
+Rp = (90 / 90) × 100 = 100 %
+
+Donde:
+
+- N_TX: número de paquetes con TX Done registrado.
+- N_RX_TX: identificadores únicos recibidos conciliados con dichos paquetes.
+- N_RX: identificadores únicos recibidos correspondientes a las ventanas programadas.
+- Np: número de ventanas programadas.
 
 ### 5.3. Estadísticas de recepción
 
-| Variable | Promedio | Mínimo | Máximo | Desv. est. |
+| Variable | Promedio | Mínimo | Máximo | Desv. est. muestral |
 |---|---:|---:|---:|---:|
-| RSSI (dBm) | -55,82 | -65,40 | -48,40 | 4,82 |
-| SNR (dB) | 9,90 | 7,50 | 12,20 | 1,36 |
+| RSSI (dBm) | -56,93 | -66,00 | -48,00 | 5,54 |
+| SNR (dB) | 9,99 | 7,50 | 12,50 | 1,62 |
 
 ### 5.4. Procesamiento
 
-Los registros se analizaron mediante el programa [Procesar_P5.py](../codigo/Procesar_P5.py).
+Los registros se analizaron mediante [Procesar_P5.py](../codigo/Procesar_P5.py).
 
-Se verificaron las marcas temporales, los promedios, la estructura del payload y la correspondencia entre los identificadores de transmisión y recepción.
+Se verificaron las marcas temporales, los promedios, la estructura del payload, la correspondencia de los identificadores TX y RX, los payloads y contadores UART y TTN, y los eventos RUN.
 
-Los resultados corresponden a la consistencia de los registros disponibles y no establecen una verificación independiente del PDR físico.
+Los promedios codificados coinciden en 268 de los 270 valores ambientales y en 88 de los 90 paquetes.
+
+Se identificaron diferencias de 0,1 µg/m³ en PM2.5 (15:20) y de 0,1 puntos porcentuales en humedad relativa (17:40). Se conservan en CONCILIACION.csv sin modificar los datos de entrada. Su causa exacta no ha sido determinada.
+
+Los indicadores corresponden a la conciliación de los archivos CSV disponibles.
+
+Los identificadores de los registros de P5 corresponden al inicio de las ventanas; el firmware publicado genera el identificador al cierre.
+
+La hora efectiva de transmisión, la procedencia de los eventos originales y la correspondencia exacta del firmware ejecutado requieren confirmación documental independiente.
+
+Los estados ACK no determinados no se interpretan como confirmaciones ni como paquetes perdidos.
 
 Los archivos se encuentran en [P5_Comunicacion_LoRaWAN](../datos_ejemplo/P5_Comunicacion_LoRaWAN/).
+
+Los cálculos se documentan en [Calculos_PDR_P5.xlsx](../datos_ejemplo/P5_Comunicacion_LoRaWAN/Calculos_PDR_P5.xlsx) y [resultados_P5](../datos_ejemplo/P5_Comunicacion_LoRaWAN/resultados_P5/).
 
 ## 6. Documentación de las pruebas
 
@@ -129,6 +166,7 @@ Los archivos se encuentran en [P5_Comunicacion_LoRaWAN](../datos_ejemplo/P5_Comu
 |---|---|
 | [datos_ejemplo](../datos_ejemplo/) | Registros y cálculos experimentales. |
 | [imagenes](../imagenes/) | Documentación visual del sistema. |
+| [evidencias](../evidencias/) | Registros fotográficos de alimentación y distribución interna. |
 | [videos](../videos/) | Material audiovisual de funcionamiento. |
 | [diagramas](../diagramas/) | Arquitectura y diagramas técnicos. |
 | [codigo](../codigo/) | Firmware, decoder y procesamiento de datos. |
@@ -140,4 +178,3 @@ La evaluación comprende los periodos de monitoreo disponibles en los cinco punt
 La incertidumbre metrológica de las concentraciones gravimétricas y la procedencia de los registros originales de comunicación requieren confirmación documental.
 
 La autonomía y el consumo energético del nodo completo no fueron determinados experimentalmente.
-
