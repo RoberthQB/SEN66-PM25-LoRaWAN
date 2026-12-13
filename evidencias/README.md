@@ -14,4 +14,4 @@ Registros fotográficos de las mediciones de tensión del sistema de alimentaci�
 
 Registro fotográfico de la distribución interna de los componentes del nodo de monitoreo.
 
-![Distribución interna](montaje/Distribucion_Interna.jpg)
+![Distribución interna](montaje/Distribucion_Interna.jpeg)
