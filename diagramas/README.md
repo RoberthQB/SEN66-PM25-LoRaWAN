@@ -25,13 +25,13 @@ La configuración de comunicación corresponde a la implementada en el firmware 
 
 ![Diagrama de flujo del programa](Diagrama%20de%20flujo.png)
 
-**Figura 3. Diagrama de flujo del programa de adquisición, almacenamiento y transmisión de datos.**
+**Figura 3. Diagrama de flujo del programa de adquisición, procesamiento, almacenamiento y transmisión de datos.**
 
-El programa inicia con la configuración de los componentes y continúa con la lectura del SEN66 cada segundo, obteniendo las concentraciones de PM2.5, temperatura y humedad relativa. Las mediciones se verifican y almacenan en la tarjeta microSD con fecha y hora.
+El programa inicializa las interfaces y los componentes del nodo SEN66. La adquisición de mediciones se realiza con un intervalo nominal de un segundo, registrando los valores de PM2.5, temperatura, humedad relativa y su indicador de validez.
 
-Posteriormente, se calculan promedios por minuto y por intervalos de diez minutos. Los resultados se almacenan localmente y se prepara un paquete de siete bytes para solicitar su transmisión mediante el módulo Dragino LA66.
+Los promedios por minuto se calculan considerando las muestras válidas. Los promedios correspondientes a ventanas de diez minutos se codifican en paquetes de 11 bytes para solicitar su transmisión mediante LoRaWAN.
 
-Las solicitudes y respuestas del módulo se registran para facilitar la evaluación de la comunicación LoRaWAN y su posterior comparación con los mensajes recibidos en TTN.
+El programa gestiona la comunicación con el módulo LA66 durante el monitoreo. Al cumplirse la duración programada de 15 horas, se inicia el cierre de la adquisición y el seguimiento de las transmisiones pendientes.
 
 ## 4. Estado de los diagramas
 
