@@ -3,48 +3,44 @@
 
 ## 1. Descripción general
 
-El sistema de monitoreo utiliza el sensor Sensirion SEN66 y el Arduino Mega 2560 para adquirir, procesar, almacenar y transmitir mediciones de PM2.5, temperatura y humedad relativa.
+El sistema utiliza el sensor Sensirion SEN66 y el Arduino Mega 2560 para adquirir, procesar, almacenar y transmitir mediciones de PM2.5, temperatura y humedad relativa.
 
-El programa disponible se encuentra en [Monitoreo_SEN66_LA66_9H.ino](../codigo/Monitoreo_SEN66_LA66_9H.ino).
+El programa disponible se encuentra en [Monitoreo_SEN66_LA66_15H_10MIN.ino](../codigo/Monitoreo_SEN66_LA66_15H_10MIN.ino).
 
 ## 2. Inicialización del sistema
 
-Al iniciar, el programa configura las interfaces de comunicación y verifica el funcionamiento del reloj DS3231, la tarjeta microSD y el sensor SEN66.
+El programa inicializa las interfaces y módulos, verifica el reloj DS3231, la tarjeta microSD y el sensor SEN66, e inicializa la pantalla LCD y la comunicación UART.
 
-Asimismo, inicializa la pantalla LCD y la comunicación UART con el módulo Dragino LA66.
-
-El inicio de la adquisición se sincroniza mediante el reloj DS3231.
+La adquisición comienza al finalizar la inicialización cuando se cumplen las condiciones previstas por el programa. El RTC proporciona las etiquetas temporales; millis() controla los intervalos y la duración.
 
 ## 3. Configuración temporal
 
 | Parámetro | Configuración |
 |---|---|
-| Duración | 9 horas |
-| Hora de inicio | 07:30 |
-| Hora de finalización | 16:30 |
+| Duración nominal | 15 horas (900 min) |
+| Inicio | Al finalizar la inicialización |
+| Finalización | Al completar la duración programada |
 | Intervalo de adquisición programado | 1 s |
 | Promedio local | 1 min |
 | Ventana de transmisión | 10 min |
-| Ventanas programadas | 54 |
-| Referencia temporal | Hora local de Perú (UTC-5) |
+| Ventanas nominales | 90 |
+| Referencia temporal de P5 | Hora local de Perú (UTC-5) |
+
+El horario 06:00–21:00 corresponde a los registros analizados de P5, no a una hora fija programada en el firmware.
 
 ## 4. Adquisición y almacenamiento
 
-El Arduino comprueba la disponibilidad de una nueva medición del SEN66 en cada segundo programado.
+El Arduino intenta adquirir las mediciones aproximadamente cada segundo. Las lecturas se verifican considerando la respuesta del sensor, valores finitos y rangos de las variables.
 
-Las lecturas se verifican considerando el estado de comunicación con el sensor y los rangos de las variables.
+PM25SEG.CSV almacena los registros con su indicador de validez. Los promedios por minuto se calculan a partir de las muestras válidas disponibles y se almacenan en PM25MIN.CSV.
 
-Los registros válidos, inválidos y omitidos se almacenan en PM25SEG.CSV, junto con la fecha y hora correspondiente.
-
-Al finalizar cada minuto, se calculan los promedios de PM2.5, temperatura y humedad relativa utilizando las muestras válidas disponibles.
-
-Los resultados se almacenan en PM25MIN.CSV.
+La versión disponible no realiza una consulta explícita de disponibilidad de una nueva lectura mediante getDataReady ni genera filas de relleno para todos los segundos omitidos. Por tanto, el intervalo nominal no garantiza por sí mismo la frescura ni la completitud de las mediciones.
 
 ## 5. Procesamiento de diez minutos
 
-El programa acumula las muestras válidas correspondientes a ventanas completas de diez minutos.
+El programa acumula las muestras válidas correspondientes a cada ventana completa.
 
-El promedio se determina considerando el número total de muestras válidas acumuladas durante cada ventana.
+El promedio ponderado puede expresarse como:
 
 C10 = Σ(nj × Cj) / Σnj
 
@@ -54,66 +50,67 @@ Donde:
 - Cj: concentración promedio del minuto j.
 - nj: número de muestras válidas del minuto j.
 
-El mismo procedimiento se aplica a la temperatura y la humedad relativa.
+El mismo procedimiento se aplica a temperatura y humedad relativa.
 
-El firmware realiza este cálculo directamente a partir de las sumas acumuladas, evitando el redondeo intermedio de los promedios por minuto.
+El firmware calcula directamente los promedios a partir de las sumas acumuladas de las lecturas, sin redondear previamente los promedios por minuto.
 
-Si no existen muestras válidas, se registra la ventana sin solicitar una transmisión.
+Si una ventana no contiene muestras válidas, registra el estado NO_ENVIADO.
 
 ## 6. Preparación del paquete
 
-Los datos se codifican mediante un payload de 11 bytes.
+| Bytes | Variable | Codificación |
+|---|---|---|
+| 1–2 | PM2.5 promedio | Entero de 16 bits sin signo, escala ×10 |
+| 3–4 | Temperatura promedio | Entero de 16 bits con signo, escala ×10 |
+| 5–6 | Humedad relativa promedio | Entero de 16 bits sin signo, escala ×10 |
+| 7 | Minutos válidos | Entero de 8 bits sin signo |
+| 8–11 | ID del paquete | Entero de 32 bits sin signo |
+| **Total** | | **11 bytes** |
 
-| Campo | Tamaño |
-|---|---:|
-| PM2.5 promedio | 2 bytes |
-| Temperatura promedio | 2 bytes |
-| Humedad relativa promedio | 2 bytes |
-| Minutos válidos | 1 byte |
-| Identificador del paquete | 4 bytes |
-| Total | 11 bytes |
-
-El identificador se obtiene a partir de la marca temporal correspondiente al cierre de la ventana de diez minutos.
+El identificador se obtiene a partir de la marca temporal del RTC al cierre de la ventana en el firmware disponible. Los CSV de P5 utilizan etiquetas de inicio de ventana.
 
 ## 7. Comunicación LoRaWAN
 
-El Arduino solicita la transmisión de los paquetes mediante comandos AT enviados al módulo Dragino LA66.
+El Arduino solicita el envío de los paquetes mediante el módulo Dragino LA66. La versión publicada utiliza solicitudes confirmadas.
 
-El programa registra las solicitudes, respuestas, estados de transmisión e incidencias de comunicación.
+El programa distingue la aceptación del comando, el evento TX Done y la respuesta de confirmación.
 
-El firmware dispone de un parámetro para seleccionar el tipo de transmisión. Su configuración predeterminada utiliza mensajes no confirmados.
+Los comandos y respuestas se registran en UART.CSV y el estado final de cada paquete en LORA_TX.CSV. Los envíos rechazados, no enviados o reemplazados se conservan como estados diferenciados.
 
 ## 8. Archivos de almacenamiento
 
-| Archivo | Contenido |
+| Archivo | Descripción |
 |---|---|
-| PM25SEG.CSV | Registros individuales. |
-| PM25MIN.CSV | Promedios por minuto. |
-| LORA_TX.CSV | Eventos asociados a cada paquete. |
+| PM25SEG.CSV | Registros individuales de las mediciones y su validez. |
+| PM25MIN.CSV | Promedios por minuto y número de muestras válidas. |
+| LORA_TX.CSV | Identificadores, estados finales e incidencias de transmisión. |
 | UART.CSV | Comandos y respuestas del LA66. |
-| RUN.CSV | Eventos de ejecución del programa. |
+| RUN.CSV | Eventos de ejecución. |
 
 ## 9. Visualización local
 
-La pantalla LCD de 20×4 presenta las mediciones disponibles de PM2.5, temperatura y humedad relativa, así como el estado del almacenamiento y la comunicación.
+La pantalla LCD de 20×4 presenta las mediciones disponibles y los estados de funcionamiento del sistema.
 
 ## 10. Finalización del monitoreo
 
-La adquisición finaliza cuando se completa el periodo programado, independientemente del estado de la comunicación LoRaWAN.
+El tiempo de adquisición se controla mediante millis(), independientemente de la recepción de mensajes LoRaWAN.
 
-El programa dispone de un tiempo máximo de 90 segundos para gestionar los paquetes pendientes durante el cierre.
+Al completar los 900 minutos, el programa finaliza la adquisición, cierra el promedio local pendiente y contempla un periodo de hasta 90 segundos para gestionar las transmisiones pendientes.
 
-Los eventos de finalización se almacenan en RUN.CSV.
+El evento FIN se registra en RUN.CSV.
 
 ## 11. Diagrama de flujo
 
-![Diagrama de flujo](../diagramas/Diagrama_Flujo_SEN66.png)
+![Diagrama de flujo](../diagramas/Diagrama%20de%20flujo.png)
 
-El diagrama representa la secuencia funcional del firmware disponible.
+El diagrama documenta la arquitectura funcional del sistema. Para los detalles temporales y los estados de comunicación de la versión actual se utiliza el código fuente publicado.
 
 ## 12. Alcance del firmware
 
-El programa corresponde a una reconstrucción del firmware considerando la configuración temporal y la estructura de datos utilizada en P5.
+Los indicadores corresponden a la conciliación de los archivos CSV disponibles. Los identificadores de los registros de P5 corresponden al inicio de las ventanas; el firmware publicado genera el identificador al cierre.
 
-Su correspondencia exacta con el programa empleado durante la jornada original no ha sido establecida.
+La hora efectiva de transmisión, la procedencia de los eventos originales y la correspondencia exacta del firmware ejecutado requieren confirmación documental independiente.
 
+La compilación, las pruebas de duración y el comportamiento físico del nodo requieren verificación experimental.
+
+Los resultados de consistencia de P5 se encuentran en [resultados_P5](../datos_ejemplo/P5_Comunicacion_LoRaWAN/resultados_P5/).
