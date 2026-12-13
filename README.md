@@ -36,11 +36,9 @@ Asimismo, incorpora una pantalla LCD de 20×4 para la visualización local y un 
 | Gateway Dragino LPS8N | 163,20 |
 | **Costo total del sistema** | **366,11** |
 
-El costo del nodo comprende los componentes electrónicos,
-el sistema de alimentación y la carcasa del prototipo.
+El costo del nodo comprende los componentes electrónicos, el sistema de alimentación y la carcasa del prototipo.
 
-El presupuesto detallado se encuentra disponible en
-[Componentes y presupuesto del sistema](docs/componentes.md#6-presupuesto-del-sistema).
+El presupuesto detallado se encuentra disponible en [Componentes y presupuesto del sistema](docs/componentes.md#6-presupuesto-del-sistema).
 
 ## 3. Funcionamiento del sistema
 
@@ -50,27 +48,14 @@ El sistema realiza las siguientes operaciones:
 2. Adquisición de PM2.5, temperatura y humedad relativa aproximadamente cada segundo.
 3. Verificación de las lecturas y almacenamiento en microSD con fecha y hora.
 4. Cálculo de promedios por minuto a partir de las mediciones válidas.
-5. Cálculo de promedios de 10 minutos para la comunicación LoRaWAN.
+5. Cálculo de promedios de diez minutos para la comunicación LoRaWAN.
 6. Codificación de las variables en paquetes de 11 bytes.
 7. Gestión de la transmisión mediante el módulo Dragino LA66.
-8. Registro de los eventos de comunicación.
+8. Registro de los estados e incidencias de comunicación.
 9. Visualización de las mediciones mediante la pantalla LCD.
-10. Finalización del monitoreo según el periodo programado,
-    independientemente del estado de la comunicación LoRaWAN.
+10. Finalización de la adquisición según el periodo programado, independientemente del estado de la comunicación LoRaWAN.
 
-La duración se configura en el programa mediante:
-
-La configuración del firmware disponible se establece mediante:
-
-```cpp
-const uint32_t DURACION_MIN = 9UL * 60UL;
-const bool INICIO_FIJO = true;
-const uint8_t HORA_INICIO = 7, MINUTO_INICIO = 30;
-La configuración temporal del firmware disponible se establece mediante:
-```cpp
-const uint32_t DURACION_MIN = 9UL * 60UL;
-const bool INICIO_FIJO = true;
-const uint8_t HORA_INICIO = 7, MINUTO_INICIO = 30;
+La versión disponible del firmware establece una duración de 900 minutos (15 horas), ventanas de diez minutos e inicio de adquisición al concluir la inicialización. El RTC proporciona las etiquetas temporales y el tiempo de adquisición se controla mediante millis().
 
 ## 4. Evaluación experimental
 
@@ -82,7 +67,7 @@ La evaluación experimental comprendió cinco puntos de monitoreo ubicados en Ar
 | 1 | P2: Av. Independencia | 8 h | Funcionamiento y almacenamiento. |
 | 2 | P3: Fundo Maldonado, Socabaya | 24 h | Comparación con el método gravimétrico. |
 | 2 | P4: Fundo Santa Marta, Socabaya | 24 h | Comparación con el método gravimétrico. |
-| 3 | P5: Av. Ejército | 9 h | Comunicación LoRaWAN y recepción en TTN. |
+| 3 | P5: Av. Ejército | 15 h | Comunicación LoRaWAN y recepción en TTN. |
 
 ### 4.1. Funcionamiento y almacenamiento
 
@@ -111,38 +96,37 @@ La disponibilidad de los registros por minuto del SEN66 fue del 100 % en ambos p
 
 Los registros experimentales y los archivos de cálculo se encuentran disponibles en [P3_P4_Comparacion](datos_ejemplo/P3_P4_Comparacion/).
 
-
 ### 4.3. Comunicación LoRaWAN
 
-En el punto P5 se analizaron los registros correspondientes
-al 18 de noviembre de 2026, durante un periodo de 9 horas.
+En P5 se analizaron los registros del 5 de diciembre de 2026, entre las 06:00 y las 21:00 horas, durante un periodo de 15 horas.
 
 | Indicador | Resultado |
 |---|---:|
-| Ventanas programadas | 54 |
-| Transmisiones registradas | 51 |
-| Mensajes recibidos según CSV | 51 |
+| Registros individuales | 54000 |
+| Registros válidos | 53999 |
+| Disponibilidad (%) | 99,9981 |
+| Ventanas programadas | 90 |
+| Paquetes con TX Done registrado | 90 |
+| Mensajes únicos recibidos según CSV | 90 |
+| Estados ACK no determinados | 90 |
 | PDR según registros (%) | 100 |
-| Ventanas con recepción (%) | 94,44 |
-| RSSI promedio (dBm) | -55,82 |
-| SNR promedio (dB) | 9,90 |
+| Ventanas con recepción (%) | 100 |
+| RSSI promedio (dBm) | -56,93 |
+| SNR promedio (dB) | 9,99 |
 
-Los registros y archivos de cálculo se encuentran disponibles
-en [P5_Comunicacion_LoRaWAN](datos_ejemplo/P5_Comunicacion_LoRaWAN/).
-
-
+Los registros y archivos de cálculo se encuentran disponibles en [P5_Comunicacion_LoRaWAN](datos_ejemplo/P5_Comunicacion_LoRaWAN/), incluidos el [Excel de cálculos](datos_ejemplo/P5_Comunicacion_LoRaWAN/Calculos_PDR_P5.xlsx) y los [resultados de Python](datos_ejemplo/P5_Comunicacion_LoRaWAN/resultados_P5/).
 
 ## 5. Estructura del repositorio
 
 | Carpeta | Contenido |
 |---|---|
-| [codigo/](codigo/) | Código Arduino del sistema de monitoreo. |
+| [codigo/](codigo/) | Firmware, decodificador y procesamiento Python. |
 | [datos_ejemplo/](datos_ejemplo/) | Registros experimentales de los puntos P1–P5. |
 | [diagramas/](diagramas/) | Arquitectura, conexiones y flujo de funcionamiento. |
 | [docs/](docs/) | Documentación técnica del sistema. |
+| [evidencias/](evidencias/) | Registros fotográficos de alimentación y distribución interna. |
 | [imagenes/](imagenes/) | Fotografías del prototipo y las pruebas. |
 | [videos/](videos/) | Material audiovisual de las pruebas del sistema. |
-
 
 ## 6. Código fuente
 
@@ -150,11 +134,11 @@ El código fuente del sistema se encuentra disponible en la carpeta [codigo/](co
 
 | Archivo | Descripción |
 |---|---|
-| [Monitoreo_SEN66_LA66_9H.ino](codigo/Monitoreo_SEN66_LA66_9H.ino) | Adquisición, procesamiento, almacenamiento y transmisión de las mediciones del SEN66. |
-| [Decoder_TTN.js](codigo/Decoder_TTN.js) | Decodificación de los paquetes LoRaWAN de 11 bytes en The Things Network (TTN). |
-| [Procesar_P5.py](codigo/Procesar_P5.py) | Procesamiento de los registros CSV, conciliación de paquetes y cálculo de los indicadores de comunicación. |
+| [Monitoreo_SEN66_LA66_15H_10MIN.ino](codigo/Monitoreo_SEN66_LA66_15H_10MIN.ino) | Adquisición, procesamiento, almacenamiento y transmisión de las mediciones del SEN66. |
+| [Decoder_TTN.js](codigo/Decoder_TTN.js) | Decodificación de los paquetes LoRaWAN de 11 bytes en TTN. |
+| [Procesar_P5.py](codigo/Procesar_P5.py) | Procesamiento de los seis CSV, conciliación y cálculo de indicadores. |
 
-El firmware disponible corresponde a una reconstrucción del programa de adquisición, almacenamiento y transmisión, considerando la configuración temporal y la estructura de los datos utilizados en el análisis de P5.
+Las versiones anteriores se conservan en [codigo/historico/](codigo/historico/). La correspondencia exacta del firmware publicado con la versión ejecutada durante P5 requiere confirmación documental.
 
 ### 6.1. Documentación técnica
 
@@ -170,33 +154,33 @@ El firmware disponible corresponde a una reconstrucción del programa de adquisi
 
 | Archivo | Descripción |
 |---|---|
-| PM25SEG.CSV | Registros individuales de las mediciones. |
-| PM25MIN.CSV | Promedios por minuto. |
-| LORA_TX.CSV | Solicitudes y eventos de transmisión. |
-| UART.CSV | Registro de comunicación serial con el LA66. |
-| RUN.CSV | Registro de eventos de ejecución. |
-
-Los archivos UART.CSV y RUN.CSV corresponden al firmware disponible y no forman parte de los registros históricos de P5.
+| PM25SEG.CSV | Registros individuales de las mediciones y su validez. |
+| PM25MIN.CSV | Promedios por minuto y número de muestras válidas. |
+| LORA_TX.CSV | Identificadores, estados finales e incidencias de transmisión. |
+| UART.CSV | Comandos y respuestas del LA66. |
+| RUN.CSV | Eventos de ejecución. |
 
 Los paquetes LoRaWAN contienen 11 bytes destinados a representar PM2.5, temperatura, humedad relativa, minutos válidos e identificador del paquete.
 
-Los archivos TTN_UPLINKS.CSV y PDR.CSV corresponden a los registros de recepción y al procesamiento de los datos.
+En P5 se dispone de los cinco registros locales y el CSV de recepción TTN_UPLINKS. PDR.csv se genera durante el procesamiento posterior, no en el firmware disponible.
 
 ## 8. Alcances y restricciones
 
 El sistema permite adquirir, procesar y almacenar mediciones de PM2.5, temperatura y humedad relativa, así como transmitir información mediante LoRaWAN.
 
-La evaluación experimental comprendió periodos de 8 horas en P1 y P2, 24 horas en P3 y P4, y 9 horas en P5.
+La evaluación experimental comprendió periodos de 8 horas en P1 y P2, 24 horas en P3 y P4, y 15 horas en P5.
 
 La comparación gravimétrica se realizó durante una jornada de 24 horas en cada punto, utilizando los registros de control de calidad del laboratorio. Los resultados permiten cuantificar las diferencias entre ambos métodos, pero no establecer una calibración del SEN66. La incertidumbre y la trazabilidad metrológica de las concentraciones gravimétricas requieren confirmación documental.
 
-La evaluación de la comunicación LoRaWAN se realizó mediante la conciliación de los registros disponibles.
-El PDR calculado corresponde a los estados registrados en los archivos CSV. La confirmación independiente de
-las transmisiones físicas requiere los registros experimentales originales.
+Los indicadores corresponden a la conciliación de los archivos CSV disponibles. Los identificadores de los registros de P5 corresponden al inicio de las ventanas; el firmware publicado genera el identificador al cierre. La hora efectiva de transmisión, la procedencia de los eventos originales y la correspondencia exacta del firmware ejecutado requieren confirmación documental independiente.
+
+Los estados ACK no determinados no se interpretan como confirmaciones ni como paquetes perdidos.
+
+La autonomía y el consumo energético del nodo completo no se determinaron experimentalmente.
 
 ## 9. Material audiovisual
 
-El material audiovisual del funcionamiento del nodo, las pruebas de adquisición y almacenamiento de datos y la comunicación LoRaWAN se encuentra organizado en la carpeta [videos/](videos/).
+El material audiovisual del funcionamiento del nodo, las pruebas de adquisición y almacenamiento de datos y la comunicación LoRaWAN se encuentra organizado en [videos/](videos/).
 
 ## 10. Autores
 
