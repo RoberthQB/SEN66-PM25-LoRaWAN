@@ -1,4 +1,3 @@
-
 # Código fuente histórico
 
 Esta carpeta contiene las versiones anteriores
@@ -10,9 +9,9 @@ LoRaWAN.
 
 | Archivo | Descripción |
 |---|---|
-| Monitoreo_SEN66_LA66_9H.ino | Versión disponible del programa de monitoreo de 9 horas. |
-| Procesar_P5_9H.py | Procesamiento de los registros correspondientes al 18/11/2026. |
-| Decoder_TTN_7bytes.js | Versión anterior del decodificador de paquetes de 7 bytes. |
+| [Monitoreo_SEN66_LA66_9H.ino](Monitoreo_SEN66_LA66_9H.ino) | Programa de monitoreo de 9 horas. |
+| [Procesar_P5.py](Procesar_P5.py) | Procesamiento de los registros del 18/11/2026. |
+| [ttn_decoder.js](ttn_decoder.js) | Decodificador anterior de paquetes de 7 bytes. |
 
 Los archivos se conservan para mantener la
 trazabilidad del desarrollo del sistema.
