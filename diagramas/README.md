@@ -13,7 +13,7 @@ La arquitectura presenta los componentes principales del sistema: sensor SEN66, 
 
 ## 2. Esquema eléctrico del sistema
 
-![Esquema eléctrico del nodo](Esquema_Electrico_SEN66_LoRaWAN.jpg)
+![Esquema eléctrico del nodo](Esquema_Electrico_SEN66_LoRaWAN.png)
 
 **Figura 2. Esquema eléctrico del nodo de monitoreo de PM2.5.**
 
