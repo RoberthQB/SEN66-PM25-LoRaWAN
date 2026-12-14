@@ -66,7 +66,7 @@ La evaluación experimental comprendió cinco puntos de monitoreo ubicados en Ar
 | 1 | P1: Óvalo Mariscal Castilla | 8 h | Funcionamiento y almacenamiento. |
 | 1 | P2: Av. Independencia | 8 h | Funcionamiento y almacenamiento. |
 | 2 | P3: Fundo Maldonado, Socabaya | 24 h | Comparación con el método gravimétrico. |
-| 2 | P4: Fundo Santa Marta, Socabaya | 24 h | Comparación con el método gravimétrico. |
+| 2 | P4: Fundo Santa Martha, Socabaya | 24 h | Comparación con el método gravimétrico. |
 | 3 | P5: Av. Ejército | 15 h | Comunicación LoRaWAN y recepción en TTN. |
 
 ### 4.1. Funcionamiento y almacenamiento

@@ -39,7 +39,7 @@ La configuración de alimentación debe corresponder al diseño eléctrico imple
 El esquema eléctrico actualizado del nodo SEN66
 se encuentra disponible en el siguiente archivo:
 
-[Esquema eléctrico SEN66-LoRaWAN](../diagramas/Esquema_Electrico_SEN66_LoRaWAN.jpg)
+[Esquema eléctrico SEN66-LoRaWAN](../diagramas/Esquema_Electrico_SEN66_LoRaWAN.png)
 
 ## 6. Correspondencia con el firmware
 

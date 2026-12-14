@@ -21,7 +21,7 @@ Los datos están organizados según las tres etapas de evaluación consideradas 
 | P1 | Óvalo Mariscal Castilla, Arequipa | Evaluación del funcionamiento y almacenamiento del nodo. |
 | P2 | Avenida Independencia, Arequipa | Evaluación del funcionamiento y almacenamiento del nodo. |
 | P3 | Fundo Maldonado, Socabaya | Comparación del SEN66 con el método gravimétrico. |
-| P4 | Fundo Santa Marta, Socabaya | Comparación del SEN66 con el método gravimétrico. |
+| P4 | Fundo Santa Martha, Socabaya | Comparación del SEN66 con el método gravimétrico. |
 | P5 | Avenida Ejército, Arequipa | Evaluación de la comunicación LoRaWAN y recepción de mensajes en TTN. |
 
 ## 4. Características de los registros
@@ -95,7 +95,7 @@ El [Excel de cálculos](P5_Comunicacion_LoRaWAN/Calculos_PDR_P5.xlsx) complement
 
 Los archivos forman parte del artículo:
 
-**Desarrollo y evaluación de un sistema de bajo costo para la medición de PM2.5 basado en el sensor SEN66.**
+**Desarrollo y evaluación de un sistema de bajo costo para el monitoreo de PM2.5 basado en el sensor SEN66 con comunicación LoRaWAN.**
 
 Escuela Profesional de Ingeniería Electrónica  
 Universidad Nacional de San Agustín de Arequipa  

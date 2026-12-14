@@ -32,22 +32,20 @@ Las fotografías corresponden a las cinco ubicaciones consideradas para la evalu
 | P1 | Óvalo Mariscal Castilla | Verificación del funcionamiento y almacenamiento del nodo. | [Ver imagen](Punto%201_%20%C3%93valo%20Mariscal%20Castilla.png) |
 | P2 | Avenida Independencia | Verificación del funcionamiento y almacenamiento del nodo. | [Ver imagen](Punto%202_%20Av.%20Independencia%20en%20Arequipa.png) |
 | P3 | Fundo Maldonado, Socabaya | Comparación de las mediciones del SEN66 con el método gravimétrico. | [Ver imagen](Punto%203_%20Fundo%20Maldonado%20Socabaya.jpeg) |
-| P4 | Fundo Santa Marta, Socabaya | Comparación de las mediciones del SEN66 con el método gravimétrico. | [Ver imagen](Punto%204_%20Fundo%20Santa%20Martha%20Socabaya.png) |
+| P4 | Fundo Santa Martha, Socabaya | Comparación de las mediciones del SEN66 con el método gravimétrico. | [Ver imagen](Punto%204_%20Fundo%20Santa%20Martha%20Socabaya.png) |
 | P5 | Avenida Ejército | Evaluación de la comunicación LoRaWAN y recepción de mensajes en TTN. | [Ver imagen](Punto%205_%20Av.%20Ej%C3%A9rcito%20en%20Arequipa.png) |
 
 Los puntos P1 y P2 corresponden a la evaluación del funcionamiento del nodo; P3 y P4, a la comparación de mediciones; y P5, a la evaluación de la comunicación inalámbrica.
 
 ## 4. Instalación del nodo SEN66 en campo
 
-Se incluyen fotografías que documentan la colocación del prototipo SEN66 en tres puntos de monitoreo urbano.
+Se documenta la instalación del prototipo SEN66 en campo. El registro fotográfico de instalación disponible corresponde al punto P5.
 
 | Punto | Fotografía | Descripción |
 |---|---|---|
-| P1 – Óvalo Mariscal Castilla | [Ver fotografía](P1_Ovalo_Mariscal_Castilla_Instalacion_SEN66_01.HEIC) | Colocación del nodo SEN66 sobre un soporte vertical en una zona con circulación vehicular. |
-| P2 – Avenida Independencia | [Ver fotografía](P2_Av_Independencia_Nodo_Instalado_01.png) | Vista del nodo SEN66 instalado en un poste próximo a la avenida. |
 | P5 – Avenida Ejército | [Ver fotografía](P5_Av_Ejercito_Instalacion_SEN66_01.HEIC) | Manipulación y colocación del prototipo en el punto destinado a evaluar la comunicación LoRaWAN. |
 
-Estas fotografías permiten identificar las condiciones generales de instalación, el tipo de soporte utilizado y la ubicación del nodo respecto al entorno urbano.
+El registro disponible permite identificar las condiciones generales de instalación en P5.
 
 ## 5. Fotografías del instrumento TISCH
 
@@ -67,17 +65,17 @@ La documentación fotográfica complementa la descripción del equipo, pero no s
 
 ### 6.1. Funcionamiento y almacenamiento (P1 y P2)
 
-Las fotografías de los puntos P1 y P2 muestran la ubicación e instalación del prototipo SEN66 durante las pruebas de funcionamiento y registro de mediciones.
+Las imágenes de P1 y P2 documentan la ubicación de los puntos de monitoreo. Los registros fotográficos de instalación no se encuentran disponibles en un formato de imagen válido.
 
 ### 6.2. Comparación de mediciones (P3 y P4)
 
-Las imágenes correspondientes al Fundo Maldonado y al Fundo Santa Marta documentan los entornos seleccionados para la comparación de las concentraciones de PM2.5 del SEN66 con las obtenidas mediante el método gravimétrico.
+Las imágenes correspondientes al Fundo Maldonado y al Fundo Santa Martha documentan los entornos seleccionados para la comparación de las concentraciones de PM2.5 del SEN66 con las obtenidas mediante el método gravimétrico.
 
 Adicionalmente, se incluyen fotografías del muestreador TISCH para complementar la descripción del instrumento empleado.
 
 Los registros de control de calidad y los resultados de las mediciones gravimétricas se encuentran disponibles en [P3_P4_Comparacion](../datos_ejemplo/P3_P4_Comparacion/).
 
-El nodo SEN66 se instaló sobre la superficie exterior del gabinete del instrumento gravimétrico mediante cinta adhesiva de doble cara, a una altura aproximada de 1 m respecto al suelo. La distancia entre las entradas de aire de ambos instrumentos se estimó entre 0,6 y 0,7 m.
+El nodo SEN66 se instaló sobre la superficie exterior del gabinete del instrumento gravimétrico mediante cinta adhesiva de doble cara, a una altura aproximada de 1,2 m respecto al suelo. La distancia entre las entradas de aire de ambos instrumentos se estimó entre 0,6 y 0,7 m.
 
 ![Instalación del nodo SEN66 sobre el instrumento gravimétrico](Instalacion_SEN66_Gravimetrico.jpeg)
 
@@ -99,7 +97,7 @@ El registro fotográfico forma parte de la documentación del sistema de monitor
 
 ## 8. Proyecto de investigación
 
-**Desarrollo y evaluación de un sistema de bajo costo para la medición de PM2.5 basado en el sensor SEN66.**
+**Desarrollo y evaluación de un sistema de bajo costo para el monitoreo de PM2.5 basado en el sensor SEN66 con comunicación LoRaWAN.**
 
 Escuela Profesional de Ingeniería Electrónica  
 Universidad Nacional de San Agustín de Arequipa  

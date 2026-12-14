@@ -29,7 +29,7 @@ Los documentos describen los componentes utilizados, las conexiones, la estructu
 
 ## Proyecto
 
-**Desarrollo y evaluación de un sistema de bajo costo para la medición de PM2.5 basado en el sensor SEN66.**
+**Desarrollo y evaluación de un sistema de bajo costo para el monitoreo de PM2.5 basado en el sensor SEN66 con comunicación LoRaWAN.**
 
 Escuela Profesional de Ingeniería Electrónica  
 Universidad Nacional de San Agustín de Arequipa  

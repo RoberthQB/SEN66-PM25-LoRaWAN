@@ -9,12 +9,12 @@ Las pruebas se realizaron en dos puntos ubicados en el distrito de Socabaya, Are
 | Punto | Ubicación | Fecha | Duración |
 |---|---|---|---|
 | P3 | Fundo Maldonado | 01/12/2026 | 24 h |
-| P4 | Fundo Santa Marta | 30/11/2026 | 24 h |
+| P4 | Fundo Santa Martha | 30/11/2026 | 24 h |
 
 ## 2. Archivos disponibles
 
 - [Registros SEN66 – P3 Maldonado](SEN66_FUNDO_MALDONADO_2026-12-01_24H_PM25_T_HR.csv)
-- [Registros SEN66 – P4 Santa Marta](SEN66_FUNDO_SANTA_MARTA_2026-11-30_24H_PM25_T_HR.csv)
+- [Registros SEN66 – P4 Santa Martha](SEN66_FUNDO_SANTA_MARTA_2026-11-30_24H_PM25_T_HR.csv)
 - [Registro de control de calidad gravimétrico](REGISTRO_CONTROL_CALIDAD_GRAVIMETRICO_2026-12-01.jpeg)
 - [Cálculo de los indicadores](Calculos_SEN66_Comparacion_Gravimetrica.xlsx)
 - [Gráfica de comparación](Comparacion_SEN66_Gravimetrico.png)

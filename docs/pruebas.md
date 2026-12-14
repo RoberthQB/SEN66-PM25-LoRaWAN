@@ -15,7 +15,7 @@ La evaluación del sistema se organizó en cinco puntos de monitoreo ubicados en
 | P1 | Óvalo Mariscal Castilla | 16/11/2026 | 8 h | Funcionamiento y almacenamiento. |
 | P2 | Av. Independencia | 17/11/2026 | 8 h | Funcionamiento y almacenamiento. |
 | P3 | Fundo Maldonado | 01/12/2026 | 24 h | Comparación gravimétrica. |
-| P4 | Fundo Santa Marta | 30/11/2026 | 24 h | Comparación gravimétrica. |
+| P4 | Fundo Santa Martha | 30/11/2026 | 24 h | Comparación gravimétrica. |
 | P5 | Av. Ejército | 05/12/2026 | 15 h | Comunicación LoRaWAN. |
 
 ## 3. Funcionamiento y almacenamiento: P1 y P2
@@ -49,7 +49,7 @@ Los archivos se encuentran en [P1_P2_Funcionamiento](../datos_ejemplo/P1_P2_Func
 
 ## 4. Comparación de mediciones: P3 y P4
 
-La comparación se realizó durante periodos de 24 horas en el Fundo Maldonado y el Fundo Santa Marta.
+La comparación se realizó durante periodos de 24 horas en el Fundo Maldonado y el Fundo Santa Martha.
 
 El nodo SEN66 se instaló sobre la superficie exterior del gabinete del instrumento gravimétrico, a una altura aproximada de 1,2 m respecto al suelo.
 
